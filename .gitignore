@@ -1,0 +1,11 @@
+# Keine Software-Abbilder oder Messdaten veröffentlichen
+dumps/
+logs/
+*.bin
+*.hex
+*.log
+*.csv
+ghidra/
+.venv/
+__pycache__/
+.DS_Store

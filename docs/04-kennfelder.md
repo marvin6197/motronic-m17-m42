@@ -1,0 +1,70 @@
+# Kennfelder und Kennlinien
+
+## Kopf-Format
+
+Jede Kennlinie (eine Achse) und jedes Kennfeld (zwei Achsen) beginnt mit einem Kopf:
+
+```
+[RAM-Adresse der Eingangsgröße] [n] [n Achsbytes]          ← Achse 1
+([RAM-Adresse] [m] [m Achsbytes])                           ← Achse 2, nur bei Kennfeldern
+[Werte: n bzw. n × m Byte]
+```
+- Die Achsbytes sind **Abstände** zwischen den Stützstellen. Das letzte Byte ist 256 − höchste Stützstelle. Die Interpolations-Schleife 0x046A addiert die Abstände, bis ein Übertrag kommt.
+- Die Eingangsgröße wird über `@R0` in Registerbank 1 gelesen. 0x03/0x04 bedeuten deshalb „Wert aus R3/R4 des Aufrufers“.
+- Drehzahl-Achse: Wert × 40 U/min (RAM 0x3B). Die Formel aus dem TunerPro-Forum, (256 − Achsbyte) × 40 für die letzte Stützstelle, ergibt dasselbe.
+
+## Interpolation (interner ROM 0x0400)
+
+Aufruf mit `R2` = laufende Nummer. Die Routine zählt R2 selbst hoch, sodass aufeinanderfolgende Aufrufe die nächsten Einträge nehmen.
+
+1. Auswahltabelle bei RAM 0x75/0x76 (im Bereich 0x4000–0x4110): Eintrag = Tabelle[R2]. 0xFF heißt „nicht vorhanden“ (Bit 0x4B).
+2. Eintrag Bit 0: 0 = Kennlinie, 1 = Kennfeld.
+3. Kopf-Adresse = 16-Bit-Wort bei **Basis (RAM 0x73/0x74) + (Eintrag & 0xFE)**.
+4. Interpolation linear: 0x0493 für eine Achse, 0x04A2 für zwei. Die Zeile wird per MUL aus Index × Spaltenzahl bestimmt.
+
+Je nach Aufgabe werden Basis und Auswahltabelle vorher gesetzt, z. B. Setup 0x790C (Basis 0x45B0) oder 0x7937 (Basis 0x462C). `tools/m17maps.py` listet alle Köpfe mit Eingangsgröße und Stützstellen. In SW 1267356346 sind es 137, davon 74 über der Drehzahl und 33 über der Kühlmitteltemperatur.
+
+## Haupt-Kennfelder: 10 „Paare“ zu je 12 × 12
+
+Jedes Paar besteht aus zwei getrennten Kennfeldern mit gemeinsamer mittlerer Stützstelle. Ein Teil umfasst 12 × 6 Felder für kleine Last, der andere 12 × 7 für große Last. Zusammen sind das 12 Drehzahl- × 12 Last-Stützstellen (800–6480 U/min).
+
+| Paare | Aufgabe | Setup / Basis | Korrektur (Hook) | Bedeutung |
+|---|---|---|---|---|
+| 1–5 | 0x38C5 | 0x79EF, Basis 0x45BA, Auswahl 0x4056–0x405E | XRAM 0x0112, neutral 128 | **Einspritzung**, Faktor (128 = × 1,00) |
+| 6–10 | 0x3522 | 0x7967, Basis 0x462C, Auswahl 0x40AA–0x40BA | XRAM 0x0111, neutral 30 | **Zündwinkel** |
+
+Aktiv ist immer nur ein Paar je Gruppe. Gewählt wird es über die Bits 1–4 des Codierbytes **RAM 0xBA** (aus dem [Codierbereich](05-codierung-pruefsumme.md)):
+
+| Bits in 0xBA | Einspritzung | Zündung |
+|---|---|---|
+| Bit 4 = 1, Bit 1 = 0 | Paar 1 | Paar 6 |
+| Bit 4 = 1, Bit 1 = 1 | Paar 1 ↔ 2 (Umschaltung nach RAM 0xA5 mit Hysterese) | Paar 7 |
+| Bit 4 = 0, Bit 3 = 0, Bit 2 = 1, Bit 1 = 0 | Paar 3 | Paar 8 |
+| … Bit 1 = 1 | Paar 3 ↔ 4 | Paar 9 |
+| alles andere | **Paar 5** | **Paar 10** |
+
+- Das untersuchte E30-Steuergerät hat 0xBA = 0x80. Damit sind **Paar 5 und Paar 10 aktiv** (live).
+- Die Paare 2 und 4 enthalten nur Nullen und sind in dieser Software ungenutzt.
+- Zündwinkel: Die verbreitete M1.x-Formel lautet **Grad v. OT = Rohwert × 0,75 − 22,5**. Sie passt zum Neutralwert 30 (= 0°) der Korrektur-Routine 0x360C, ist aber nicht gemessen.
+- Ein untersuchter Tuning-Chip hat jedes Feld gleichmäßig angehoben: Zündung um +6 (≈ +4,5°), Einspritzung um +2 bis +3 (≈ +1,5–2,5 %). Die Form der Kennfelder blieb gleich.
+
+## Luftmengenmesser
+
+ADC-Kanal 0 (Stauklappe) wird im Interrupt 0x2CE3 abgetastet. Werte unter 12 werden auf 12 begrenzt. Routine 0x2D6E rechnet ihn mit dem Parameterblock **0x4700** in eine Luftmenge um:
+
+```
+Abschnitt i = ADC / 32          (8 Abschnitte)
+Rest     j = ADC mod 32
+Luftmenge ∝ M[i] × F[j] × 2^E[i]
+  M = 0x4700–0x4707  Mantisse je Abschnitt
+  E = 0x4708–0x470F  Exponent je Abschnitt (vorzeichenbehaftet)
+  F = 0x4710–0x472F  32 Feinfaktoren
+```
+
+Das ergibt eine glatte, exponentielle Kennlinie: etwa Faktor 1,8 je 32 ADC-Stufen, über den ganzen Bereich rund 80 : 1. Danach wird mit der Periodendauer (RAM 0x3D/0x3E) multipliziert. Das Ergebnis ist die Luftmenge je Umdrehung = Last (RAM 0x41/0x42 → 0x40).
+
+**Umbau auf einen Heißfilm-Luftmassenmesser (Idee, nicht getestet):**
+- Diese 48 Byte an die neue Sensor-Kennlinie anpassen.
+- Die Dichte-Korrektur über die Ansauglufttemperatur neutral setzen. Infrage kommen die Kennlinien mit Eingang 0x37 bei 0x4851, 0x499E, 0x4A05, 0x4FD3, 0x569E, 0x56BA, 0x586B; welche es ist, ist offen.
+- Die Ruhewert-Prüfung (XRAM 0xE1, 0x9276) und die Beschleunigungsanreicherung (RAM 0x63) anpassen.
+- Abstimmen nur mit Breitband-Lambda.

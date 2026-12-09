@@ -2,10 +2,10 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kennfelder M1.7</title>
-<meta name="description" content="Interaktive Erklärseite zur Bosch Motronic 1.7 (BMW E30 318is, M42): wie die DME Kennfelder liest, Speicherkarte für Live-Daten, Luftmengenmesser-Kennlinie, Diagnose-Grenze. Messpult mit Beispieldaten.">
+<title>Bosch Motronic 1.7 (M42) – Kennfelder und Diagnose</title>
+<meta name="description" content="Technische Übersicht zur Bosch Motronic 1.7 (BMW E30 318is, M42): wie die DME Kennfelder liest, Speicherkarte für Live-Daten, Luftmengenmesser-Kennlinie, Diagnose-Grenze. Kennfeld-Ansicht mit Beispieldaten.">
 <style>
-/* Layout: technisches Datenblatt – schmale Textspalte, darunter ein breites Messpult mit Kennfeld und Anzeige nebeneinander */
+/* Layout: technisches Datenblatt – schmale Textspalte, darunter ein breite Kennfeld-Ansicht mit Tabelle und Anzeige nebeneinander */
 :root {
   --bg: #f3f5f8;
   --panel: #ffffff;
@@ -52,7 +52,7 @@ code, .mono { font-family: var(--f-mono); font-size: .9em; }
 .tag { display: inline-block; font-family: var(--f-mono); font-size: .72rem; padding: 1px 7px; border-radius: 4px; background: var(--chip); color: var(--muted); white-space: nowrap; }
 .tag.warn { color: var(--warn); }
 
-/* Messpult */
+/* Kennfeld-Ansicht */
 .console { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
 .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; }
 .ctl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -145,19 +145,19 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 
 <div class="wrap">
   <header class="stack prose">
-    <span class="eyebrow">BMW E30 318is · M42 · Bosch Motronic 1.7 · 0261200175</span>
-    <h1>Kennfelder der DME, zum Anfassen</h1>
-    <p class="lead">Ein Kennfeld ist eine Tabelle im EPROM. Die DME schaut darin nach, was sie bei einer bestimmten <b>Drehzahl</b> und <b>Last</b> tun soll: wie lange einspritzen, wie früh zünden. Das Messpult unten zeigt <b>Beispieldaten</b> mit typischem Verlauf. Die echten Werte stehen im EPROM; die Software gehört Bosch/BMW und wird hier nicht veröffentlicht. Aufbau, Achsen und Rechenweg entsprechen der echten DME.</p>
-    <p class="muted"><b>Stand 9. Dezember:</b> Die DME lief inzwischen am Tisch im M42-Kabelbaum und wurde live über die Diagnose gelesen. Damit ist geklärt, welche Kennfelder das untersuchte Steuergerät benutzt (Paar 5 und Paar 10). Neu weiter unten: Speicherkarte für Live-Daten, Kennlinie des Luftmengenmessers, Diagnose-Grenze und Prüfsumme.</p>
-    <p class="muted">Fahr mit der Maus über das Feld oder schieb die Regler. Der schwarze Punkt ist der aktuelle Betriebspunkt des Motors.</p>
+    <span class="eyebrow">BMW E30 318is · M42 · Bosch Motronic 1.7 · 0 261 200 175 · SW 1267356346</span>
+    <h1>Bosch Motronic 1.7: Kennfelder, Speicherkarte, Diagnose</h1>
+    <p class="lead">Die Motronic 1.7 legt Einspritzung und Zündung über Kennfelder fest. Das sind Tabellen im EPROM mit Drehzahl und Last als Achsen. Diese Seite beschreibt Aufbau, Adressierung und Interpolation der Kennfelder sowie die bisher identifizierten RAM-Zellen und Diagnose-Parameter.</p>
+    <p class="muted">Grundlage: statische Code-Analyse des EPROMs und des internen ROMs sowie Messungen am Tischaufbau über die KW-71-Diagnose (nur Lesebefehle). Die Werte in der Kennfeld-Ansicht sind <b>Beispieldaten</b>. Struktur, Achsen und Rechenweg entsprechen der Original-Software; die Original-Werte werden nicht veröffentlicht. Stand: Dezember 2026.</p>
+    <p class="muted">Bedienung: Zeiger über die Tabelle führen oder die Schieberegler verwenden. Der Punkt markiert den Betriebspunkt.</p>
   </header>
 
-  <section class="console" aria-label="Kennfeld-Messpult">
+  <section class="console" aria-label="Kennfeld-Ansicht">
     <div class="controls">
       <div class="ctl"><span>Kennfeld-Paar</span>
         <div class="seg pairs" id="pairBtns"></div>
       </div>
-      <div class="ctl"><span>Chip</span>
+      <div class="ctl"><span>Datenstand</span>
         <div class="seg" id="srcBtns">
           <button type="button" data-v="o" aria-pressed="true">Serie</button>
           <button type="button" data-v="s" aria-pressed="false">Tuning</button>
@@ -173,7 +173,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
       <div class="ctl"><span>Werte</span>
         <div class="seg" id="unitBtns">
           <button type="button" data-v="raw" aria-pressed="true">Rohbyte</button>
-          <button type="button" data-v="phys" aria-pressed="false">gedeutet</button>
+          <button type="button" data-v="phys" aria-pressed="false">physikalisch</button>
         </div>
       </div>
     </div>
@@ -186,7 +186,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
         </div>
         <div id="view3d" hidden>
           <canvas id="c3d" width="1280" height="960" aria-label="3D-Ansicht des Kennfelds, mit der Maus drehbar"></canvas>
-          <p class="note">Ziehen dreht die Fläche. Vorne links: niedrige Drehzahl und wenig Last.</p>
+          <p class="note">Ziehen dreht die Fläche. Ecke vorne links: minimale Drehzahl, minimale Last.</p>
         </div>
       </div>
 
@@ -202,7 +202,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
           <label for="load">Last (Rohwert) <b id="loadOut"></b></label>
           <input type="range" id="load" min="32" max="137" step="1" value="60">
         </div>
-        <button type="button" class="runbtn" id="drive">Fahrt abspielen: Leerlauf → Vollgas → Rollen</button>
+        <button type="button" class="runbtn" id="drive">Lastzyklus abspielen: Leerlauf → Volllast → Schub</button>
         <div class="legend"><span id="lgLo"></span><span class="bar" id="lgBar"></span><span id="lgHi"></span></div>
         <p class="note" id="pairNote"></p>
       </aside>
@@ -210,22 +210,22 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   </section>
 
   <section class="stack">
-    <h2>So liest die DME ein Kennfeld</h2>
-    <p class="prose muted">Das passiert viele Male pro Sekunde, für jedes Kennfeld. Die gleichen vier Schritte siehst du oben, wenn du die Regler bewegst.</p>
+    <h2>Kennfeld-Auswertung</h2>
+    <p class="prose muted">Ablauf je Kennfeld-Zugriff. Die Kennfeld-Ansicht oben bildet die Schritte 2 und 3 nach.</p>
     <div class="steps">
-      <div class="step"><span class="n">1 · messen</span><h3>Drehzahl und Last</h3><p>Die Drehzahl kommt vom Kurbelwellen-Geber (RAM <code>0x3B</code>, × 40 U/min). Die Last ist die Luftmenge je Umdrehung aus dem Luftmengenmesser mit Stauklappe (RAM <code>0x40</code>). Das sind die beiden Koordinaten.</p></div>
-      <div class="step"><span class="n">2 · einordnen</span><h3>Nachbarn suchen</h3><p>Die Tabelle hat nur 12 × 12 Stützstellen. Die DME sucht die vier Felder, zwischen denen der Motor gerade liegt. Oben schwarz umrandet.</p></div>
-      <div class="step"><span class="n">3 · mischen</span><h3>Interpolieren</h3><p>Liegt der Punkt zu 30 % zwischen zwei Spalten, nimmt sie 70 % vom einen und 30 % vom anderen Wert. So gibt es keine Sprünge.</p></div>
-      <div class="step"><span class="n">4 · anwenden</span><h3>Wert benutzen</h3><p>Ein Faktor wird mit der Grund-Einspritzzeit malgenommen. Ein Zündwert legt fest, wie viele Grad vor dem oberen Totpunkt gezündet wird.</p></div>
+      <div class="step"><span class="n">1 · Eingangsgrößen</span><h3>Drehzahl und Last</h3><p>Drehzahl aus dem Kurbelwellengeber: RAM <code>0x3B</code>, Auflösung 40 U/min. Last als Luftmenge je Umdrehung aus Luftmengenmesser und Periodendauer: RAM <code>0x40</code>.</p></div>
+      <div class="step"><span class="n">2 · Stützstellen</span><h3>Intervallsuche</h3><p>12 × 12 Stützstellen. Die Achsbytes sind als Abstände abgelegt; die Routine addiert sie bis zum Übertrag und erhält Index und Rest je Achse.</p></div>
+      <div class="step"><span class="n">3 · Interpolation</span><h3>Bilinear</h3><p>Lineare Interpolation zwischen den vier umgebenden Feldern, erst entlang der Last, dann entlang der Drehzahl. Keine Sprünge an den Stützstellen.</p></div>
+      <div class="step"><span class="n">4 · Ausgabe</span><h3>Verwendung</h3><p>Einspritz-Kennfeld: Faktor auf die Grund-Einspritzzeit, 128 = 1,00. Zünd-Kennfeld: Zündwinkel, Neutralwert der Korrektur 30.</p></div>
     </div>
-    <p class="note prose">Schritt 3 steckt im internen Speicher des Prozessors (Routine bei <code>0x0400</code>), nicht im EPROM. Diesen Speicher haben wir am 8. Dezember über die Diagnose ausgelesen. Er ist Byte für Byte gleich wie in der M40-DME (M1.3). Die DME interpoliert dort linear zwischen den Stützstellen (<code>0x0493</code> für eine Achse, <code>0x04A2</code> für zwei), so wie oben gerechnet.</p>
+    <p class="note prose">Die Interpolation liegt im internen Masken-ROM des Prozessors ab <code>0x0400</code>, nicht im EPROM: <code>0x0493</code> für Kennlinien (eine Achse), <code>0x04A2</code> für Kennfelder (zwei Achsen). Der interne ROM wurde über den Diagnose-Befehl 03 gelesen und ist mit dem der M1.3 (M40) identisch.</p>
   </section>
 
   <section class="stack">
-    <h2>Wie ein Kennfeld im EPROM liegt</h2>
-    <p class="prose muted">Jedes „Paar“ sind eigentlich zwei kleine Tabellen hintereinander. Tabelle B deckt die kleinen Lasten ab (6 Spalten), Tabelle A die großen (7 Spalten). Die Spalte in der Mitte teilen sie sich, darum ergibt es 6 + 7 − 1 = 12 Spalten. Beispiel Paar 1 im Original:</p>
+    <h2>Ablage im EPROM</h2>
+    <p class="prose muted">Ein Haupt-Kennfeld („Paar“) besteht aus zwei aufeinanderfolgenden Tabellen mit eigenem Kopf: Tabelle B für den unteren Lastbereich (6 Spalten), Tabelle A für den oberen (7 Spalten). Die mittlere Spalte ist gemeinsam, daraus ergeben sich 6 + 7 − 1 = 12 Lastspalten. Adressen am Beispiel Paar 1, SW 1267356346:</p>
     <div class="mem">
-      <svg viewBox="0 0 900 150" role="img" aria-label="Speicher-Aufbau von Paar 1: Kopf, Tabelle A ab 0x4B3E, Kopf, Tabelle B ab 0x4BA8">
+      <svg viewBox="0 0 900 150" role="img" aria-label="Speicheraufbau Paar 1: Kopf, Tabelle A ab 0x4B3E, Kopf, Tabelle B ab 0x4BA8">
         <rect x="10" y="30" width="110" height="44" rx="4" fill="var(--chip)" stroke="var(--line)"/>
         <text x="65" y="57" text-anchor="middle">Kopf A</text>
         <rect x="120" y="30" width="330" height="44" rx="4" fill="var(--accent)" fill-opacity=".18" stroke="var(--accent)"/>
@@ -246,76 +246,76 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   </section>
 
   <section class="stack">
-    <h2>Was ein Tuning-Chip ändert</h2>
-    <p class="prose muted">Der untersuchte Tuning-Chip hat keine Form verändert, nur jede Tabelle als Ganzes angehoben. Jedes Feld bekam denselben Zuschlag. Das Messpult zeigt das mit „Unterschied“ (Beispieldaten nach demselben Muster): Das Feld ist überall gleich gefärbt.</p>
+    <h2>Vergleich mit einem Tuning-EPROM</h2>
+    <p class="prose muted">Ein untersuchtes Tuning-EPROM ändert die Kennfeld-Form nicht. Alle Felder einer Tabelle sind um denselben Betrag erhöht. Die Ansicht „Unterschied“ zeigt dieses Muster mit Beispieldaten (konstante Differenz über das gesamte Feld).</p>
     <div class="cmpwrap">
       <table class="cmp">
-        <thead><tr><th>Paare</th><th>Werte</th><th>Bedeutung</th><th>Tuning-Chip</th><th>Was das bedeutet</th></tr></thead>
+        <thead><tr><th>Paare</th><th>Werte</th><th>Bedeutung</th><th>Tuning-EPROM</th><th>Auswirkung</th></tr></thead>
         <tbody>
-          <tr><td class="num">1, 3, 5</td><td class="num">94–135</td><td>Faktor für die Einspritzung, 128 = 1,00 (aus dem Code bestätigt)</td><td class="num">+2 (Paar 5 teils +3)</td><td>etwa 1,5–2,5 % mehr Kraftstoff, überall gleich</td></tr>
-          <tr><td class="num">2, 4</td><td class="num">alle 0</td><td>in dieser Software ungenutzt</td><td class="num">±0</td><td>nichts</td></tr>
-          <tr><td class="num">6–10</td><td class="num">26–99</td><td>Zündwinkel (aus dem Code bestätigt, neutral = 30)</td><td class="num">+6</td><td>bei der Formel <code>Rohwert × 0,75 − 22,5</code> rund 4,5° mehr Frühzündung</td></tr>
+          <tr><td class="num">1, 3, 5</td><td class="num">94–135</td><td>Faktor für die Einspritzung, 128 = 1,00 (aus dem Code bestätigt)</td><td class="num">+2 (Paar 5 teils +3)</td><td>+1,5 bis +2,5 % Einspritzmenge, lastunabhängig</td></tr>
+          <tr><td class="num">2, 4</td><td class="num">alle 0</td><td>in dieser Software ungenutzt</td><td class="num">±0</td><td>keine</td></tr>
+          <tr><td class="num">6–10</td><td class="num">26–99</td><td>Zündwinkel (aus dem Code bestätigt, neutral = 30)</td><td class="num">+6</td><td>bei der Formel <code>Rohwert × 0,75 − 22,5</code> +4,5° Frühverstellung</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note prose">Das untersuchte Steuergerät benutzt <b>Paar 5 und Paar 10</b>. Das Codierbyte RAM <code>0xBA</code> ist 0x80 (live gelesen) und kommt aus einem einmal beschreibbaren Codierbereich im EPROM ab <code>0x1F48</code>. Der Tuning-Chip hat dieselbe Codierung. Die übrigen Paare sind Varianten für andere Codierungen.</p>
-    <p class="note prose">Außerhalb der Kennfelder gibt es zwei Nebenwirkungen. Erstens geht beim Chip-Tausch der Werks-Abgleich der jeweiligen DME verloren, wenn der neue Chip neutrale Abgleichwerte (0x80) hat. Das macht etwa 1 % auf die Spannungsmessung aus. Zweitens meldet die DME Fehlercode 200, wenn die Prüfsumme nicht angepasst wurde.</p>
+    <p class="note prose">Variantenauswahl: Je Gruppe ist ein Paar aktiv, gewählt über die Bits 1–4 des Codierbytes RAM <code>0xBA</code>. Dieses stammt aus dem einmal beschreibbaren Codierbereich ab EPROM <code>0x1F48</code>. Beim untersuchten Steuergerät ist <code>0xBA</code> = 0x80 (live gelesen), aktiv sind <b>Paar 5 und Paar 10</b>. Das Tuning-EPROM enthält dieselbe Codierung.</p>
+    <p class="note prose">Nebeneffekte beim EPROM-Tausch: Enthält das neue EPROM neutrale Abgleichwerte (0x80), entfällt der Werks-Abgleich des Steuergeräts (ca. 1 % auf die Spannungsmessung). Eine nicht angepasste Prüfsumme führt zu Fehlercode 200.</p>
   </section>
 
   <section class="stack" id="tischtest">
-    <h2>Neu vom Tisch-Test: was die DME live verrät</h2>
-    <p class="prose muted">Die DME läuft am Labornetzteil im M42-Kabelbaum, gelesen über ein KKL-Kabel an der runden Diagnosedose. Benutzt werden nur Lesebefehle: Speicher lesen, Analogwerte lesen, Fehlerspeicher lesen. Schreiben, Stellglieder und Programmieren bleiben aus.</p>
+    <h2>Messungen am Tischaufbau</h2>
+    <p class="prose muted">Aufbau: Steuergerät im Original-M42-Kabelbaum am Labornetzteil, Zugriff über ein FTDI-KKL-Interface an der 20-poligen Diagnosedose. Verwendet werden ausschließlich die Befehle RAM lesen (01), ROM lesen (03), Fehlerspeicher lesen (07) und ADC lesen (08).</p>
 
     <div class="grid2">
       <div class="panel">
         <h3>Speicherkarte für Live-Daten</h3>
-        <p class="note">Gefunden über die Kennfeld-Köpfe: Ihr erstes Byte ist die Adresse der Eingangsgröße. Dazu kommen die Sensor-Routinen im Code. Eine Logger-Liste aus dem R3V-Forum (andere Software-Version) passt dazu, ab <code>0x3A</code> um eins verschoben.</p>
+        <p class="note">Ermittelt aus den 137 Kennfeld-Köpfen (erstes Byte = RAM-Adresse der Eingangsgröße) und den Sensor-Routinen. Eine Logger-Liste aus dem R3V-Forum für eine andere Software-Version stimmt ab <code>0x3A</code> mit einem Versatz von +1 überein.</p>
         <div class="cmpwrap"><table class="cmp stk">
           <thead><tr><th>RAM</th><th>Größe</th><th>Umrechnung</th><th>Stand</th></tr></thead>
           <tbody id="memRows"></tbody>
         </table></div>
-        <p class="note"><span class="st ok">live</span> am Tisch gemessen · <span class="st code">Code</span> aus dem Programm eindeutig · <span class="st guess">vermutet</span> Indiz, muss live geprüft werden</p>
+        <p class="note"><span class="st ok">live</span> gemessen · <span class="st code">Code</span> aus dem Programm eindeutig · <span class="st guess">vermutet</span> Indiz, Messung ausstehend</p>
       </div>
 
       <div class="stack">
         <div class="panel">
-          <h3>Kennlinie des Luftmengenmessers</h3>
-          <p class="note">So rechnet die DME die Spannung der Stauklappe (ADC-Kanal 0) in Luftmenge um. Grundlage sind 48 Byte ab <code>0x4700</code>: 8 Abschnitte zu je 32 ADC-Stufen mit Grundwert und Zweierpotenz, dazu 32 Feinfaktoren. Die Luftmenge steigt exponentiell und verdoppelt sich etwa alle 38 Stufen. Über den ganzen Bereich sind das rund 80 : 1. Original und untersuchter Tuning-Chip sind hier gleich. Wer auf einen Heißfilm-Luftmassenmesser umbauen will, muss genau diese Tabelle neu schreiben.</p>
+          <h3>Luftmengenmesser-Kennlinie</h3>
+          <p class="note">Umrechnung ADC-Kanal 0 (Stauklappe) in Luftmenge, Routine <code>0x2D6E</code>, Parameterblock 48 Byte ab <code>0x4700</code>: 8 Abschnitte à 32 ADC-Stufen mit Mantisse und Exponent (Basis 2), dazu 32 Feinfaktoren. Verlauf exponentiell, Verdopplung etwa alle 38 Stufen, Dynamikbereich ca. 80 : 1. Im Tuning-EPROM unverändert. Bei Umrüstung auf einen Heißfilm-Luftmassenmesser ist dieser Block anzupassen.</p>
           <div class="fig" id="afmFig"><svg id="afm" role="img" aria-label="Kurve: relative Luftmenge über ADC-Wert 12 bis 255, exponentiell steigend"></svg></div>
         </div>
         <div class="panel">
-          <h3>Diagnose nur bis 2000 U/min</h3>
-          <div class="limit"><span class="big2">2000</span><p class="note">Die Diagnose-Routine (<code>0x809D</code>, alle 10 ms) bricht sofort ab, wenn die Drehzahl über dem Parameter <code>0x44F5 + 0x22</code> = 0x32 liegt (50 × 40 U/min). Darüber antwortet die DME nicht mehr. Live-Daten gibt es mit dem Original-Programm deshalb nur bis 2000 U/min. Mit einem EPROM-Emulator ließe sich dieses eine Byte erhöhen.</p></div>
+          <h3>Drehzahlgrenze der Diagnose</h3>
+          <div class="limit"><span class="big2">2000</span><p class="note">Die Diagnose-Routine (<code>0x809D</code>, alle 10 ms) bricht sofort ab, wenn die Drehzahl über dem Parameter <code>0x44F5 + 0x22</code> = 0x32 liegt (50 × 40 U/min). Oberhalb von 2000 U/min reagiert das Steuergerät nicht auf Diagnose-Anfragen. Die Grenze ist ein einzelnes Parameter-Byte.</p></div>
         </div>
         <div class="panel">
-          <h3>Batteriespannung am Netzteil geeicht</h3>
-          <p class="note">12,0 V ergeben 170, 13,0 V ergeben 185 (ADC-Kanal 1). Das sind 15 Stufen pro Volt, also U ≈ Wert / 15 + 0,67 V. Der Werks-Abgleich bei <code>0x1F45</code> wirkt genau auf diesen Wert.</p>
+          <h3>Kalibrierung Batteriespannung</h3>
+          <p class="note">ADC-Kanal 1: 12,0 V → 170, 13,0 V → 185, gemessen am Labornetzteil. 15 Stufen je Volt, U ≈ Wert / 15 + 0,67 V. Der Werks-Abgleich bei EPROM <code>0x1F45</code> wirkt als Faktor auf diesen Wert.</p>
         </div>
       </div>
     </div>
   </section>
 
   <section class="stack">
-    <h2>Was noch nicht sicher ist</h2>
+    <h2>Offene Punkte</h2>
     <ul class="open">
-      <li>Die Last-Einheit. Das Forum nennt Rohwert × 0,05 (vermutlich Millisekunden Grund-Einspritzzeit), im Code bestätigt ist das nicht.</li>
-      <li>Die Zündformel <code>× 0,75 − 22,5</code>. Sie ergibt plausible Werte von −3° bis 52°, ist aber geraten.</li>
-      <li>Wo genau Zündwinkel und Einspritzzeit als Ergebnis stehen. Kandidaten sind RAM <code>0x55</code>, <code>0x5F/0x60</code> und XRAM <code>0x64</code>. Prüfen lässt sich das nur bei laufendem Motor.</li>
-      <li>Die Umrechnung der Temperaturen in °C. Klären lässt sie sich am Tisch mit zwei Widerständen statt des Kühlmittelfühlers.</li>
-      <li>Was ADC-Kanal 4 und 5 genau messen. Vermutlich sind es Leerlaufkontakt und Lambdasonde.</li>
-      <li>Ob die Achsen live so passen (Zeile = Drehzahl, Spalte = Last). Der Code sagt ja, gemessen ist es noch nicht.</li>
+      <li>Einheit der Last. Forum: Rohwert × 0,05 ms Grund-Einspritzzeit; im Code nicht bestätigt.</li>
+      <li>Zündwinkel-Umrechnung <code>× 0,75 − 22,5</code>. Plausibler Wertebereich −3° bis 52°, nicht gemessen.</li>
+      <li>Ablage der Endergebnisse Zündwinkel und Einspritzzeit. Kandidaten: RAM <code>0x55</code>, <code>0x5F/0x60</code>, XRAM <code>0x64</code>. Prüfung nur bei laufendem Motor möglich.</li>
+      <li>Temperatur-Umrechnung in °C. Prüfung mit Festwiderständen anstelle der NTC-Fühler.</li>
+      <li>Belegung ADC-Kanal 4 und 5, vermutlich Leerlaufkontakt und Lambdasonde.</li>
+      <li>Achszuordnung (Zeile = Drehzahl, Spalte = Last): aus dem Code abgeleitet, nicht gemessen.</li>
     </ul>
   </section>
   <footer class="stack prose note">
-    <p>Doku, Werkzeuge und Quellen: <a href="https://github.com/marvin6197/motronic-m17-m42">github.com/marvin6197/motronic-m17-m42</a>. Alle Werkzeuge dort lesen nur.</p>
-    <p>Private Hobby-Forschung, ohne Gewähr und auf eigene Gefahr. Die Kennfeld-Werte im Messpult sind Beispieldaten. Bosch, BMW und Motronic sind Marken ihrer Inhaber; es besteht keine Verbindung zu diesen Firmen. Diese Seite lädt keine externen Schriften und setzt keine Cookies.</p>
+    <p>Dokumentation, Werkzeuge und Quellen: <a href="https://github.com/marvin6197/motronic-m17-m42">github.com/marvin6197/motronic-m17-m42</a>. Die Werkzeuge verwenden ausschließlich Lesebefehle.</p>
+    <p>Private Forschungsarbeit, ohne Gewähr. Nutzung auf eigene Gefahr. Die Kennfeld-Werte in der Ansicht sind Beispieldaten. Bosch, BMW und Motronic sind Marken ihrer Inhaber; es besteht keine Verbindung zu diesen Firmen. Diese Seite lädt keine externen Schriften und setzt keine Cookies.</p>
   </footer>
 </div>
 
 <script>
 const MAPS = [{"n":1,"a":"\u2014","b":"\u2014","rpm":[800,1000,1400,1600,2120,2520,2920,3600,4200,4520,5520,6480],"load":[32,41,47,52,58,67,76,85,96,108,123,137],"o":[[127,127,127,127,127,127,127,127,127,131,134,138],[126,126,126,126,127,127,127,127,127,130,134,138],[125,125,125,125,125,126,126,126,127,130,134,138],[124,124,124,125,125,125,126,126,126,130,134,138],[122,122,123,123,123,124,124,125,126,129,134,138],[121,122,122,122,123,123,124,125,125,129,134,138],[121,122,122,123,123,124,124,125,125,129,134,138],[124,124,124,125,125,125,126,126,126,130,134,138],[126,126,126,126,127,127,127,127,127,130,134,138],[127,127,127,127,127,127,127,127,128,131,134,138],[129,129,129,129,129,129,129,129,129,132,136,139],[132,132,132,132,132,132,132,132,132,135,139,142]],"s":[[129,129,129,129,129,129,129,129,129,133,136,140],[128,128,128,128,129,129,129,129,129,132,136,140],[127,127,127,127,127,128,128,128,129,132,136,140],[126,126,126,127,127,127,128,128,128,132,136,140],[124,124,125,125,125,126,126,127,128,131,136,140],[123,124,124,124,125,125,126,127,127,131,136,140],[123,124,124,125,125,126,126,127,127,131,136,140],[126,126,126,127,127,127,128,128,128,132,136,140],[128,128,128,128,129,129,129,129,129,132,136,140],[129,129,129,129,129,129,129,129,130,133,136,140],[131,131,131,131,131,131,131,131,131,134,138,141],[134,134,134,134,134,134,134,134,134,137,141,144]]},{"n":2,"a":"\u2014","b":"\u2014","rpm":[800,1000,1400,1600,2120,2520,2920,3600,4200,4520,5520,6480],"load":[32,41,47,52,58,67,76,85,96,108,123,137],"o":[[46,43,42,35,33,31,28,26,23,19,15,11],[48,46,44,37,36,33,31,28,25,22,18,14],[48,45,44,42,40,38,35,33,30,26,22,18],[50,48,46,44,43,40,38,35,32,29,25,21],[56,54,52,51,49,46,44,41,38,35,31,27],[61,58,57,55,54,51,49,46,43,40,35,32],[66,63,61,60,58,56,53,51,48,44,40,36],[74,71,69,68,66,64,61,59,56,52,48,44],[81,78,76,75,73,71,68,66,63,59,55,51],[81,78,76,75,73,71,68,66,63,59,55,51],[81,78,76,75,73,71,68,66,63,59,55,51],[81,78,76,75,73,71,68,66,63,59,55,51]],"s":[[52,49,48,41,39,37,34,32,29,25,21,17],[54,52,50,43,42,39,37,34,31,28,24,20],[54,51,50,48,46,44,41,39,36,32,28,24],[56,54,52,50,49,46,44,41,38,35,31,27],[62,60,58,57,55,52,50,47,44,41,37,33],[67,64,63,61,60,57,55,52,49,46,41,38],[72,69,67,66,64,62,59,57,54,50,46,42],[80,77,75,74,72,70,67,65,62,58,54,50],[87,84,82,81,79,77,74,72,69,65,61,57],[87,84,82,81,79,77,74,72,69,65,61,57],[87,84,82,81,79,77,74,72,69,65,61,57],[87,84,82,81,79,77,74,72,69,65,61,57]]}];  // BEISPIELDATEN, nicht aus dem EPROM
 const INFO = {
-  1: {kind: "fac", name: "Einspritz-Kennfeld (Beispiel)", note: "Beispieldaten. In der echten DME: Paare 1–5, Faktor auf die Einspritzzeit (128 = ×1,00). Aktiv ist je nach Codierbyte RAM 0xBA nur eines, beim untersuchten Steuergerät Paar 5."},
+  1: {kind: "fac", name: "Einspritz-Kennfeld (Beispiel)", note: "Beispieldaten. In der echten DME: Paare 1–5, Faktor auf die Einspritzzeit (128 = ×1,00). Aktiv ist je nach Codierbyte RAM 0xBA genau eines; beim untersuchten Steuergerät Paar 5."},
   2: {kind: "ign", name: "Zünd-Kennfeld (Beispiel)", note: "Beispieldaten. In der echten DME: Paare 6–10, Zündwinkel (Formel × 0,75 − 22,5 unbestätigt). Beim untersuchten Steuergerät ist Paar 10 aktiv."}
 };
 const S = {pair: 2, src: "o", view: "2d", unit: "raw", rpm: 2400, load: 60, hover: null, yaw: -0.75, pitch: 0.62};
@@ -536,7 +536,7 @@ $("map").addEventListener("mousemove", e => {
 /* Fahrt: Leerlauf, Gas geben, hochdrehen, schalten, Teillast, Rollen */
 const ROUTE = [[0, 800, 32], [1.2, 900, 40], [2.0, 1600, 120], [4.5, 5800, 137], [5.0, 3600, 70], [6.5, 5200, 137], [7.5, 3800, 58], [10, 2900, 52], [11.5, 2200, 32], [13, 900, 32]];
 let raf = null, t0 = 0;
-function stopDrive() { if (raf) { cancelAnimationFrame(raf); raf = null; $("drive").textContent = "Fahrt abspielen: Leerlauf → Vollgas → Rollen"; } }
+function stopDrive() { if (raf) { cancelAnimationFrame(raf); raf = null; $("drive").textContent = "Lastzyklus abspielen: Leerlauf → Volllast → Schub"; } }
 function step(ts) {
   const t = (ts - t0) / 1000;
   let k = ROUTE.findIndex(r => r[0] > t);
@@ -551,7 +551,7 @@ function step(ts) {
 $("drive").addEventListener("click", () => {
   if (raf) { stopDrive(); return; }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { S.rpm = 4200; S.load = 120; $("rpm").value = S.rpm; $("load").value = S.load; updatePoint(); return; }
-  t0 = performance.now(); $("drive").textContent = "Fahrt anhalten"; raf = requestAnimationFrame(step);
+  t0 = performance.now(); $("drive").textContent = "Lastzyklus anhalten"; raf = requestAnimationFrame(step);
 });
 
 addEventListener("resize", () => updatePoint());
@@ -568,7 +568,7 @@ const MEM = [
   ["0x37","Ansauglufttemperatur","Kennlinie 0x4837","code"],
   ["0x38","Kühlmitteltemperatur","Kennlinie 0x4837","code"],
   ["0x43","Luftmengenmesser, letzte Abtastung","Kennlinie 0x4700","code"],
-  ["0x63","Anreicherung beim Gasgeben","Rohwert","code"],
+  ["0x63","Beschleunigungsanreicherung","Rohwert","code"],
   ["0x39","ADC 4, Schwelle 0xB0 → Leerlaufkontakt?","Rohwert","guess"],
   ["0x3A","ADC 5 mit Abgleich → Lambdasonde?","Rohwert","guess"],
   ["0x55","Zündung oder Schließwinkel","?","guess"],

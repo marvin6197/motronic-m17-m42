@@ -22,7 +22,7 @@ Dieses Repository sammelt, was beim Untersuchen einer Motronic 1.7 herausgekomme
 - **Tisch-Aufbau:** DME am Labornetzteil im Original-Kabelbaum, KKL-Kabel. → [docs/06-tischaufbau.md](docs/06-tischaufbau.md)
 - **Hardware:** Bausteine und Speicheraufteilung. → [docs/01-hardware.md](docs/01-hardware.md)
 
-**Interaktive Erklärseite:** https://marvin6197.github.io/motronic-m17-m42/ (Messpult mit Beispieldaten)
+**Technische Übersicht (GitHub Pages):** https://marvin6197.github.io/motronic-m17-m42/ (Kennfeld-Ansicht mit Beispieldaten)
 
 Jede Angabe ist gekennzeichnet: **live** (am Tisch gemessen), **Code** (aus dem Programm eindeutig) oder **vermutet**.
 

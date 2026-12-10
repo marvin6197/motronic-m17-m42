@@ -95,7 +95,7 @@ Der Faktor wirkt auf den mengenabhängigen Teil der Einspritzzeit; der feste Ant
 
 ## Zünd-Spätverstellung über Ansaugluft und Kühlmittel
 
-Kennfeld mit Kopf **0x51C2**, Werte ab **0x51CF** (in der virtuellen DME nachgewiesen):
+Kennfeld mit Kopf **0x51C2**, Werte ab **0x51CD** (in der virtuellen DME nachgewiesen):
 
 ```
 38 03  12 1D 19          Achse 1: Kühlmitteltemperatur RAM 0x38, 3 Stützstellen

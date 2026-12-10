@@ -62,9 +62,3 @@ Luftmenge ∝ M[i] × F[j] × 2^E[i]
 ```
 
 Das ergibt eine glatte, exponentielle Kennlinie: etwa Faktor 1,8 je 32 ADC-Stufen, über den ganzen Bereich rund 80 : 1. Danach wird mit der Periodendauer (RAM 0x3D/0x3E) multipliziert. Das Ergebnis ist die Luftmenge je Umdrehung = Last (RAM 0x41/0x42 → 0x40).
-
-**Umbau auf einen Heißfilm-Luftmassenmesser (Idee, nicht getestet):**
-- Diese 48 Byte an die neue Sensor-Kennlinie anpassen.
-- Die Dichte-Korrektur über die Ansauglufttemperatur neutral setzen. Infrage kommen die Kennlinien mit Eingang 0x37 bei 0x4851, 0x499E, 0x4A05, 0x4FD3, 0x569E, 0x56BA, 0x586B; welche es ist, ist offen.
-- Die Ruhewert-Prüfung (XRAM 0xE1, 0x9276) und die Beschleunigungsanreicherung (RAM 0x63) anpassen.
-- Abstimmen nur mit Breitband-Lambda.

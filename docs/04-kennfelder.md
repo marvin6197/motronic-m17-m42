@@ -93,4 +93,22 @@ Nachweis: Nur die Ansauglufttemperatur verändert (3000 U/min, gleiche Luftmenge
 
 Der Faktor wirkt auf den mengenabhängigen Teil der Einspritzzeit; der feste Anteil von etwa **0,74 ms** ist die Ansprechzeit der Ventile (bei der simulierten Batteriespannung). Das Tuning-EPROM lässt dieses Kennfeld unverändert.
 
-Auch der Zündzeitpunkt hängt von der Ansaugluft ab (bei heißer Luft etwa 6° später); die zuständige Kennlinie ist noch nicht bestimmt.
+## Zünd-Spätverstellung über Ansaugluft und Kühlmittel
+
+Kennfeld mit Kopf **0x51C2**, Werte ab **0x51CF** (in der virtuellen DME nachgewiesen):
+
+```
+38 03  12 1D 19          Achse 1: Kühlmitteltemperatur RAM 0x38, 3 Stützstellen
+37 04  10 10 17 7F       Achse 2: Ansauglufttemperatur RAM 0x37, 4 Stützstellen
+3 × 4 Werte, Spätverstellung in Schritten von 0,75°
+```
+
+| Kühlmittel \ Ansaugluft | 15 °C | 25 °C | 35 °C | 50 °C |
+|---|---|---|---|---|
+| 85 °C (RAM 184) | 0 | 0 | 1 (0,75°) | 9 (6,75°) |
+| 97 °C (RAM 202) | 0 | 0 | 4 (3°) | 12 (9°) |
+| 114 °C (RAM 231) | 0 | 4 (3°) | 9 (6,75°) | 17 (12,75°) |
+
+Unterhalb und oberhalb der Stützstellen gilt der Randwert. Dazu kommt die Kennlinie **0x4FD3** (Ansaugluft, Stützstellen ≈ 6/16/50/79 °C, Werte 32/30/30/30), die bei kalter Luft 2 Schritte (1,5°) beiträgt.
+
+Nachweis: Ansaugluft −11 °C bzw. 79 °C bei 3000 U/min, Kühlmittel 79 °C: RAM 0x50 = 111 bzw. 119 (6° später bei heißer Luft). Kopfbyte 0x51C7 auf 0x38 umgelenkt → kalt 117; Kopfbyte 0x4FD3 umgelenkt → kalt 113. Das Tuning-EPROM lässt beide unverändert.

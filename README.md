@@ -15,7 +15,7 @@ Dieses Repository sammelt, was beim Untersuchen einer Motronic 1.7 herausgekomme
 
 - **Diagnose (KW-71):** alle 12 Befehle entschlüsselt. Wecken mit 0x10 bei 5 Baud, danach 9600 Baud. → [docs/02-diagnose.md](docs/02-diagnose.md)
 - **Diagnose nur bis 2000 U/min:** Darüber setzt die DME die Diagnose aus, festgelegt durch ein einzelnes Parameter-Byte. → [docs/02-diagnose.md](docs/02-diagnose.md#drehzahlgrenze)
-- **Speicherkarte für Live-Daten:** Drehzahl, Last, Temperaturen (Umrechnung mit Festwiderständen geprüft), Batterie, Luftmengenmesser und weitere Zellen. → [docs/03-speicherkarte.md](docs/03-speicherkarte.md)
+- **Speicherkarte für Live-Daten:** Drehzahl, Last, Temperaturen (Umrechnung mit Festwiderständen geprüft), Batterie, Fehlercode-Tabelle, Luftmengenmesser und weitere Zellen. → [docs/03-speicherkarte.md](docs/03-speicherkarte.md)
 - **Kennfelder:** Aufbau der Köpfe, Interpolation, Zeigertabellen, Auswahl der Variante über ein Codierbyte, Einspritzung und Zündung. → [docs/04-kennfelder.md](docs/04-kennfelder.md)
 - **Luftmengenmesser-Kennlinie:** 48 Byte, abschnittsweise exponentiell. → [docs/04-kennfelder.md](docs/04-kennfelder.md#luftmengenmesser)
 - **Codierbereich und Prüfsumme:** Werte dreifach gespeichert, Codier-Datensätze einmal beschreibbar, Prüfsummen-Regel. → [docs/05-codierung-pruefsumme.md](docs/05-codierung-pruefsumme.md)

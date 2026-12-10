@@ -40,5 +40,5 @@ Zusammenhängende 0xFF-Bereiche: 0x5A06–0x5BFF (506 Byte), 0x4112–0x4240 (30
 | 2 | Ansauglufttemperatur (NTC) | RAM 0x37 (linearisiert) | Code |
 | 3 | Kühlmitteltemperatur (NTC) | RAM 0x38 (linearisiert) | Code |
 | 4 | Schalteingang, Schwelle 0xB0 → Bit 0x44 | RAM 0x39 | vermutet: Leerlaufkontakt |
-| 5 | mit Werks-Abgleich XRAM 0x26, Vergleich mit Schwelle → Bit 0x4C | RAM 0x3A | vermutet: Lambdasonde |
+| 5 | mit Werks-Abgleich XRAM 0x26, Vergleich mit Schwelle → Bit 0x4C | RAM 0x3A | Lambdasonde oder CO-Poti, je nach Codierung |
 | 6, 7 | am Tisch 0 bzw. 1 | – | vermutlich frei |

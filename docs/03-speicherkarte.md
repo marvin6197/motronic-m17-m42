@@ -18,7 +18,7 @@ Stand: **live** = am Tisch gemessen, **Code** = aus dem Programm eindeutig, **Em
 | RAM 0x38 | Kühlmitteltemperatur (ADC 3) | wie 0x37 | live + Emulator (33 Kennfelder) |
 | RAM 0x30/0x31 | vorherige Werte von 0x38/0x37 | – | Code |
 | RAM 0x39 | ADC 4 roh | – | Code |
-| RAM 0x3A | ADC 5 | – | vermutet: Lambdasonde |
+| RAM 0x3A | ADC 5 | – | je nach Codierung Lambdasonde oder CO-Poti (s. Fehlercodes) |
 | RAM 0x43/0x44/0x45 | Luftmengenmesser (ADC 0), letzte drei Abtastungen | Kennlinie 0x4700 | Code |
 | RAM 0x46 | Anstieg des LMM-Signals seit der letzten Abtastung | – | Code |
 | RAM 0x63 | Anreicherung beim Gasgeben (aus 0x46 × RAM 0x5D) | Rohwert | Code |
@@ -75,4 +75,37 @@ Routine 0x914D prüft der Reihe nach Batterie, Ansaugluft, Kühlmittel und (nur 
 | ADC 5 | 76 | fester Wert (0x44F5 + 0x73) |
 | Codierbereich / Prüfsumme | 200 | – |
 
-Weitere Codes in der Tabelle 0x44F5 + 0x3C … 0x5A: 41, 64, 12, 16, 83, 82, 73, 85, 63, 70, 201, 29, 18, 1, 37, 36, 8, 48, 11, 2, 3, 32, 100 (Bedeutung offen).
+## Fehlercode-Tabelle
+
+Routine **0x8E50** trägt Fehler ein (Code in B, CY = Fehler aktiv, höchstens 0x33 Einträge, Anzahl in XRAM 0xEC). Alle Prüfstellen holen ihren Code aus der Tabelle **EPROM 0x4532–0x454F** (Parameterblock 0x44F5 + 0x3D …). Code 0xFF bedeutet: Prüfung abgeschaltet.
+
+Die Prüfstellen stammen aus dem Code. Die Bedeutungen stammen aus öffentlichen BMW-Listen für die DME 1.7 ([SlideShare](https://www.slideshare.net/slideshow/bmw-fault-code-list/56115742), [eManualOnline](https://www.emanualonline.com/misc/other/bmw-diagnostic-trouble-codes-dtc-emo-444325)); bei 16, 18, 63 und 70 weichen die Listen leicht voneinander ab.
+
+| Code | EPROM | Prüfstelle | Bedeutung |
+|---|---|---|---|
+| 200 | 0x4532 | 0x3FB8, 0x9071, 0x9112 | Steuergerät (Prüfsumme, Codierbereich) |
+| 0xFF | 0x4533, 0x4534 | 0x9447, 0x93E8 | in dieser Software abgeschaltet |
+| 41 | 0x4535 | 0x914D, 0x92B3, 0x92CD, 0x931D | Luftmengenmesser (Grenzen, Plausibilität RAM 0x43) |
+| 54 | 0x4536 | 0x914D | Versorgungsspannung |
+| 77 | 0x4537 | 0x914D | Ansauglufttemperatur |
+| 78 | 0x4538 | 0x914D | Kühlmitteltemperatur |
+| 76 | 0x4539 | 0x914D, nur wenn codiert | CO-Poti |
+| 64 | 0x453A | 0x94D5 | Eingriff Getriebesteuerung (EGS) |
+| 12 | 0x453B | 0x7405, 0x7449 | Drosselklappenschalter |
+| 16 | 0x453C | 0x9DEF | Zündung / Bezugsmarke |
+| 83 | 0x453D | 0x94EF | ASC-Eingriff |
+| 82 | 0x453E | 0x9511 | MSR-Eingriff |
+| 73 | 0x453F | 0x62CC | Geschwindigkeitssignal |
+| 85 | 0x4540 | 0x94A2 | Klimakompressor |
+| 63 | 0x4541 | 0x947F | Getriebe-Signal P/N |
+| 70 | 0x4542 | 0x9396 | Lambdasonde |
+| 201 | 0x4543 | 0x93B8 | Lambdaregelung |
+| 29, 18, 1, 37, 36, 8, 48, 11, 2 | 0x4544–0x454C | Endstufen-Schleife 0x9871 (R4 = 1 … 9) | Leerlaufsteller, Endstufe Pin 18, Benzinpumpenrelais, Lambdaheizung, Tankentlüftung, Kontrollleuchte, Klima-Abschaltung, **11: unbekannt**, Leerlaufsteller |
+| 3, 32 | 0x454D, 0x454E | Schleife 0x9A11 | Einspritzventil-Gruppen |
+| 100 | 0x454F | 0x9A6D (XRAM 0xC9 ≠ 0) | interne Endstufen-Prüfung |
+
+Die Endstufen-Schleifen werten Statusbits aus dem Peripherie-Baustein aus (RAM 0x2E/0x2F, 0x33/0x34). Die Lambdaheizung (37) wird nur geprüft, wenn RAM 0xBC Bit 0 = 0; Tankentlüftung (36) und Klima-Abschaltung (48) nur bei passender Codierung (RAM 0xBA).
+
+**ADC 5:** Die Prüfung als CO-Poti (76) und die Prüfung der Lambdaheizung (37) schließen sich über RAM 0xBC aus. ADC 5 ist damit je nach Codierung Lambdasonde (Kat) oder CO-Poti (ohne Kat).
+
+In der virtuellen DME treten 12, 16, 63, 64 und 83 auf: Drosselklappe, Bezugsmarke, Getriebe, EGS und ASC sind dort nicht nachgebildet.

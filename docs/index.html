@@ -306,6 +306,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
         <tr><td>Einspritzung</td><td>Ausgänge P1.2 und P1.3 (zwei Endstufen), gleichzeitig, 1 × je Umdrehung, über Compare-Register CC2/CC3.</td></tr>
         <tr><td>Einspritzzeit</td><td>RAM <code>0x5B/0x5C</code>: ti = (65536 − Wert) × 2 µs, deckungsgleich mit der Impulslänge.</td></tr>
         <tr><td>Zündzeitpunkt</td><td>RAM <code>0x50</code>, 0,75° je Stufe. Funkenlage + 0,75 × Wert aus Zünd-Kennfeld 10 ist an allen Betriebspunkten nahezu konstant: Paar 10 aktiv, Skala bestätigt.</td></tr>
+        <tr><td>Drehzahlbegrenzer</td><td>Einspritzung aus ab ≈ 6480 U/min, wieder an ab ≈ 6440 U/min; Zündung läuft weiter. Grenze als Periodendauer in EPROM <code>0x4313</code> (Mantisse 0x90) und <code>0x4314</code> (Exponent 3), zweiter Block <code>0x42D5</code>. Mantisse 0x80 ergibt ≈ 7300 U/min.</td></tr>
+        <tr><td>Diagnose-Grenze</td><td>Mit <code>0x4517</code> = 0xFF (Prüfsumme angepasst) hält eine unter 4000 U/min aufgebaute Verbindung bis 6400 U/min; kein messbarer Einfluss auf Zündung und Einspritzung. Wecken oberhalb von ~4000 U/min unzuverlässig.</td></tr>
       </tbody>
     </table></div>
   </section>

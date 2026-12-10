@@ -49,6 +49,28 @@ Nicht nachgebildet: Diagnose-Leitung, Nockenwellensignal, realistisches Verhalte
 
 **Tuning-EPROM.** Ein untersuchter Tuning-Chip ergibt in der Simulation 2–4° frühere Zündung und bei Volllast bis zu 7 % längere Einspritzzeit. Er ändert neben den Haupt-Kennfeldern weitere Tabellen und zwei Programmstellen.
 
+## Drehzahlbegrenzer
+
+Die Einspritzung wird abgeschaltet, sobald die Periodendauer (RAM 0x3D Mantisse, 0x3E Exponent) einen Grenzwert unterschreitet. Die Zündung läuft weiter.
+
+| Parameter | Original | Bedeutung |
+|---|---|---|
+| EPROM 0x4313 (Block 0x42E2 + 0x31) | 0x90 | Mantisse der Grenz-Periodendauer |
+| EPROM 0x4314 (Block 0x42E2 + 0x32) | 0x03 | Exponent |
+| EPROM 0x42D5 (Block 0x42A4 + 0x31) | 0x90 | dieselbe Grenze im zweiten Parameterblock (andere Codierung) |
+
+- Entscheidung in Aufgabe 0x2D6E bei 0x2ECE–0x2EF7. Bei Treffer wird der Einspritzzähler RAM 0x71 auf 0 gesetzt.
+- Gemessen (Original): Abschaltung ab RAM 0x3B = 162 (≈ 6480 U/min), wieder Einspritzung ab 161 (≈ 6440 U/min). Es gibt also praktisch keine Hysterese.
+- Bei Exponent 3 gilt näherungsweise: Grenzdrehzahl ≈ 6480 × 144 / Mantisse. Mantisse 0x80 ergibt ≈ 7290 U/min. Das untersuchte Tuning-EPROM hat genau diesen Wert (beide Blöcke); in der Simulation schaltet es bei ≈ 7300 U/min ab.
+
+⚠️ Höhere Drehzahlen belasten Ventiltrieb und Kurbeltrieb. Für den M42 ist eine Anhebung nur mit Wissen um den Zustand des Motors sinnvoll.
+
+## Diagnose über 2000 U/min
+
+`diagemu.py` verbindet das Diagnose-Werkzeug (`m17diag.M17`) mit der virtuellen DME; die Zeit ist dabei die Emulatorzeit. Beim Wecken liest die DME den Pegel der K-Leitung über den Peripherie-Baustein: **Register 0xA040 Bit 3 = K-Leitung (1 = high)**, im 10-ms-Raster nach RAM 0x20 übernommen. Danach läuft die Verbindung über die serielle Schnittstelle der CPU (9600 Baud).
+
+Ergebnisse zum Patch der Drehzahlgrenze (0x4517): siehe [Diagnose-Protokoll](02-diagnose.md#drehzahlgrenze).
+
 ## Messen
 
 `m17sim.py` startet die DME, lässt den Anlasser drehen, stellt die Drehzahl ein und misst nach dem Einschwingen über 4 Umdrehungen. Ausgegeben werden Drehzahl, Last, Einspritzzeit, Zündzeitpunkt, Schließwinkel sowie Beginn und Dauer der Impulse an P1.1/P1.2/P1.3/P1.5 als Kurbelwinkel ab dem ersten Zahn nach der Lücke.

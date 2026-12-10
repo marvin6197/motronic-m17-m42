@@ -46,7 +46,16 @@ Gemessenes Tempo: etwa 0,4 s pro Anfrage mit 12 Datenbytes, also gut 2 Anfragen 
 
 Die Diagnose-Routine 0x809D vergleicht zuerst die Drehzahl (RAM 0x3B) mit dem Parameter **0x44F5 + 0x22 = 0x32** (50 × 40 = 2000 U/min). Liegt die Drehzahl darüber, kehrt sie sofort zurück. Das betrifft Wecken, Echos und Zeitüberwachung. Über 2000 U/min antwortet die DME also nicht. Sobald die Drehzahl wieder darunter liegt, lässt sie sich neu wecken. `m17live.py` macht das automatisch.
 
-Das Byte zu erhöhen ist mit einem EPROM-Emulator der naheliegende erste Eingriff. Ob die CPU die Diagnose bei hoher Drehzahl zeitlich schafft, ist **nicht getestet**.
+Das Byte zu erhöhen ist mit einem EPROM-Emulator der naheliegende erste Eingriff. In der [virtuellen DME](07-virtuelle-dme.md#diagnose-über-2000-umin) getestet:
+
+| Stand | Ergebnis |
+|---|---|
+| Original (0x4517 = 0x32) | Diagnose bei 1500 U/min ja, bei 2500 U/min nein |
+| 0x4517 = 0xFF, Prüfsumme angepasst | Wecken bei 2500, 4000 und 5000 U/min erfolgreich, bei 4500, 5500 und 6000 U/min nicht: die 5-Baud-Abtastung wird bei hoher Drehzahl unzuverlässig |
+| 0x4517 = 0xFF, Verbindung unter 4000 U/min aufgebaut | Verbindung hält bis 6400 U/min, Werte korrekt |
+| Einfluss auf Zündung/Einspritzung beim Lesen | Funkenlage ±0,07–0,13° (ohne Lesen ±0,05–0,12°), weiterhin genau 1 Einspritzung je Umdrehung |
+
+Empfehlung für einen Logger mit diesem Patch: unter etwa 4000 U/min verbinden und die Verbindung dann halten. Am echten Motor ist das noch nicht geprüft.
 
 ## Zweiter Zugang: Applikations-Schnittstelle
 

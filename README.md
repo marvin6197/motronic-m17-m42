@@ -1,6 +1,6 @@
 # Bosch Motronic 1.7 (BMW E30 318is, M42) – Reverse Engineering
 
-*English summary: Research notes and read-only tools for the Bosch Motronic 1.7 engine control unit (0 261 200 175, BMW 1 734 060, software 1267356346) of the BMW E30 318is with the M42 engine. Covers the KW-71 diagnostic protocol (all commands), a RAM map for live data, map/curve structure and selection, the one-time-programmable coding area, the checksum rule and the air-flow-meter characteristic. Docs are in German.*
+*English summary: Research notes and read-only tools for the Bosch Motronic 1.7 engine control unit (0 261 200 175, BMW 1 734 060, software 1267356346) of the BMW E30 318is with the M42 engine. Covers the KW-71 diagnostic protocol (all commands), a RAM map for live data, map/curve structure and selection, the one-time-programmable coding area, the checksum rule, the air-flow-meter characteristic and an 8051/80C515 emulator that runs the original program (60-2 crank wheel, ignition/injection outputs). Docs are in German.*
 
 Dieses Repository sammelt, was beim Untersuchen einer Motronic 1.7 herausgekommen ist: durch Code-Analyse des EPROMs (Ghidra) und durch Tests am Tisch über die Werks-Diagnose. Alle Werkzeuge hier **lesen nur**.
 
@@ -19,12 +19,13 @@ Dieses Repository sammelt, was beim Untersuchen einer Motronic 1.7 herausgekomme
 - **Kennfelder:** Aufbau der Köpfe, Interpolation, Zeigertabellen, Auswahl der Variante über ein Codierbyte, Einspritzung und Zündung. → [docs/04-kennfelder.md](docs/04-kennfelder.md)
 - **Luftmengenmesser-Kennlinie:** 48 Byte, abschnittsweise exponentiell. → [docs/04-kennfelder.md](docs/04-kennfelder.md#luftmengenmesser)
 - **Codierbereich und Prüfsumme:** Werte dreifach gespeichert, Codier-Datensätze einmal beschreibbar, Prüfsummen-Regel. → [docs/05-codierung-pruefsumme.md](docs/05-codierung-pruefsumme.md)
+- **Virtuelle DME:** Emulator führt das Original-Programm aus; Geberrad 60-2, Zünd- und Einspritzausgänge, RAM-Zellen für Zündzeitpunkt und Einspritzzeit bestätigt. → [docs/07-virtuelle-dme.md](docs/07-virtuelle-dme.md)
 - **Tisch-Aufbau:** DME am Labornetzteil im Original-Kabelbaum, KKL-Kabel. → [docs/06-tischaufbau.md](docs/06-tischaufbau.md)
 - **Hardware:** Bausteine und Speicheraufteilung. → [docs/01-hardware.md](docs/01-hardware.md)
 
 **Technische Übersicht (GitHub Pages):** https://marvin6197.github.io/motronic-m17-m42/ (Kennfeld-Ansicht mit Beispieldaten)
 
-Jede Angabe ist gekennzeichnet: **live** (am Tisch gemessen), **Code** (aus dem Programm eindeutig) oder **vermutet**.
+Jede Angabe ist gekennzeichnet: **live** (am Tisch gemessen), **Code** (aus dem Programm eindeutig), **Emulator** (in der virtuellen DME gemessen) oder **vermutet**.
 
 ## Werkzeuge (`tools/`)
 
@@ -37,6 +38,7 @@ Python 3, nur `pyserial` nötig (`pip install -r requirements.txt`). Getestet mi
 | `m17snapshot.py` | Momentaufnahme: interner RAM, XRAM 0x0000–0x03FF, ADC 0–7 als JSON |
 | `m17checksum.py` | Prüfsumme eines 32-KB-Abbilds prüfen, auf Wunsch korrigierte **Kopie** schreiben |
 | `m17maps.py` | Kennfeld-Köpfe eines eigenen EPROM-Abbilds mit ihren Eingangsgrößen auflisten |
+| `emu/m17sim.py` | Virtuelle DME: misst Zündung und Einspritzung an einem Betriebspunkt (braucht eigenen internen ROM + EPROM) |
 | `kkl_ltest.py` | KKL-Kabel ohne DME testen: Wie wird die L-Leitung geschaltet? |
 
 ```bash

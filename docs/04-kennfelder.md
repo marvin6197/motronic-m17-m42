@@ -45,8 +45,8 @@ Aktiv ist immer nur ein Paar je Gruppe. Gewählt wird es über die Bits 1–4 de
 
 - Das untersuchte E30-Steuergerät hat 0xBA = 0x80. Damit sind **Paar 5 und Paar 10 aktiv** (live).
 - Die Paare 2 und 4 enthalten nur Nullen und sind in dieser Software ungenutzt.
-- Zündwinkel: Die verbreitete M1.x-Formel lautet **Grad v. OT = Rohwert × 0,75 − 22,5**. Sie passt zum Neutralwert 30 (= 0°) der Korrektur-Routine 0x360C, ist aber nicht gemessen.
-- Ein untersuchter Tuning-Chip hat jedes Feld gleichmäßig angehoben: Zündung um +6 (≈ +4,5°), Einspritzung um +2 bis +3 (≈ +1,5–2,5 %). Die Form der Kennfelder blieb gleich.
+- Zündwinkel: Die verbreitete M1.x-Formel lautet **Grad v. OT = Rohwert × 0,75 − 22,5**. Sie passt zum Neutralwert 30 (= 0°) der Korrektur-Routine 0x360C. In der [virtuellen DME](07-virtuelle-dme.md) bestätigt: Paar 10 ist aktiv, und der Funke verschiebt sich um 0,75° je Stufe. Der Versatz −22,5° ist nicht gemessen.
+- Ein untersuchter Tuning-Chip hat jedes Feld der Haupt-Kennfelder gleichmäßig angehoben: Zündung um +6 (≈ +4,5°), Einspritzung um +2 bis +3 (≈ +1,5–2,5 %). Die Form blieb gleich. Zusätzlich ändert er weitere Tabellen und zwei Programmstellen (rund 1 500 Byte). In der virtuellen DME: 2–4° frühere Zündung, bis zu 7 % mehr Einspritzzeit bei Volllast.
 
 ## Luftmengenmesser
 

@@ -4,7 +4,7 @@
 
 **Abgleich mit dem Forum:** Eine Logger-Liste aus dem R3V-Forum gehört zu einer anderen Software-Version. Sie passt zu dieser Karte, wenn man ab 0x3A alles um eins verschiebt. Diese Software belegt 0x3A zusätzlich mit ADC-Kanal 5.
 
-Stand: **live** = am Tisch gemessen, **Code** = aus dem Programm eindeutig, **vermutet** = Indiz.
+Stand: **live** = am Tisch gemessen, **Code** = aus dem Programm eindeutig, **Emulator** = in der [virtuellen DME](07-virtuelle-dme.md) gemessen, **vermutet** = Indiz.
 
 | Adresse | Größe | Umrechnung | Stand |
 |---|---|---|---|
@@ -23,13 +23,16 @@ Stand: **live** = am Tisch gemessen, **Code** = aus dem Programm eindeutig, **ve
 | RAM 0x46 | Anstieg des LMM-Signals seit der letzten Abtastung | – | Code |
 | RAM 0x63 | Anreicherung beim Gasgeben (aus 0x46 × RAM 0x5D) | Rohwert | Code |
 | RAM 0x6D | Faktor für die Einspritzzeit (Aufgabe 0x6327) | Rohwert | Code |
-| RAM 0x55 | Kennlinie R2 = 0x13, Minimum 8: Zündung oder Schließwinkel | ? | vermutet |
-| RAM 0x5F/0x60 | Einspritzzeit (Forum-Liste 0x5E/0x5F + 1) | ? | vermutet |
+| RAM 0x50 | **Zündzeitpunkt**, endgültig (Kopien in 0x51, 0x56) | 0,75° je Stufe, größer = später | Emulator |
+| RAM 0x55 | **Schließwinkel** | 0,75° je Stufe | Emulator |
+| RAM 0x5B/0x5C | **Einspritzzeit** (Wert zum Abziehen vom Compare-Register) | ti = (65536 − Wert) × 2 µs | Emulator |
+| RAM 0x48 | Zahnzähler bis zum nächsten Segment (30 Zähne je Segment) | – | Emulator |
+| RAM 0x5F | wechselt mit XRAM 0x0064, Bedeutung offen | – | Emulator |
 | RAM 0xBA / 0xBB | Codierbyte / Freigabe-Bits (aus dem Codierbereich) | Bits | live (0x80 / 0x1E) |
 | RAM 0xA5 | Umschaltgröße zwischen Kennfeld-Varianten | – | Code |
 | Bit 0x44 (RAM 0x28.4) | ADC 4 ≥ 0xB0 | – | vermutet: Leerlaufkontakt |
 | Bit 0x4C (RAM 0x29.4) | ADC 5 über/unter Schwelle (mit Hysterese) | – | vermutet: Lambda fett/mager |
-| XRAM 0x0064 | Ergebnis der Zündwinkel-Aufgabe | × 0,75 − 22,5 ° (unbestätigt) | Code |
+| XRAM 0x0064 | im Emulator fast konstant (142–144), **nicht** der Zündwinkel | – | Emulator |
 | XRAM 0x0111 | Zünd-Korrektur, neutral 30 | – | live |
 | XRAM 0x0112 | Einspritz-Faktor, neutral 128 | – | live |
 | XRAM 0x0026 | Werks-Abgleich für ADC 5 (Standard 0x80) | – | live |

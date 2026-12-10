@@ -25,7 +25,7 @@
 | XDATA 0xA0xx | Peripherie (nur schreiben, nie lesen) |
 | „0xBExx“ | kein Speicher: Der Code lädt DPTR = 0xBE00 + Kanal, die ADC-Routine nimmt nur DPL als Kanalnummer |
 
-Interrupt-Vektoren im internen ROM springen auf feste Stellen im EPROM (0x2000, 0x2010, … 0x20E0). Benutzt wird unter anderem der externe Interrupt 3 (Vektor 0x0053 → 0x20A0) für den Kurbelwellengeber. Die Aufgaben des Programms laufen über eine Sprungtabelle ab 0x2100 (`LCALL Setup; LJMP Aufgabe`). Für eigene Erweiterungen ist das die natürliche Einhängestelle.
+Interrupt-Vektoren im internen ROM springen auf feste Stellen im EPROM (0x2000, 0x2010, … 0x20E0). Benutzt wird unter anderem der externe Interrupt 3 (Vektor 0x0053 → 0x20A0) für den Kurbelwellengeber (Geberrad **60-2**, beide Flanken, Capture über Timer 2; siehe [virtuelle DME](07-virtuelle-dme.md)). Die Aufgaben des Programms laufen über eine Sprungtabelle ab 0x2100 (`LCALL Setup; LJMP Aufgabe`). Für eigene Erweiterungen ist das die natürliche Einhängestelle.
 
 ## Freier Platz im EPROM (SW 1267356346)
 

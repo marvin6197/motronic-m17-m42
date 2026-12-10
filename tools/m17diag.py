@@ -100,7 +100,7 @@ class SerialLink:
         try:
             import serial  # noqa: F401
         except ImportError:
-            sys.exit("pyserial fehlt. Einmalig einrichten:\n  python3 -m venv ~/Documents/E30-ECU/.venv\n  ~/Documents/E30-ECU/.venv/bin/pip install pyserial\nDann starten mit:  ~/Documents/E30-ECU/.venv/bin/python ~/Documents/E30-ECU/tools/m17diag.py ...")
+            sys.exit("pyserial fehlt. Einmalig einrichten:\n  python3 -m venv .venv\n  .venv/bin/pip install -r requirements.txt\nDann starten mit:  .venv/bin/python tools/m17diag.py ...")
         import serial
         self.serial = serial
         self.ser = serial.Serial(port, BAUD, bytesize=8, parity="N", stopbits=1,

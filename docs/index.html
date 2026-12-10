@@ -136,7 +136,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fig text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
 .st { font-family: var(--f-mono); font-size: .72rem; white-space: nowrap; }
-.st.ok { color: var(--neg); } .st.code { color: var(--ink); } .st.guess { color: var(--warn); }
+.st.ok { color: var(--neg); } .st.code, .st.sim { color: var(--ink); } .st.guess { color: var(--warn); }
 .limit { display: flex; gap: 14px; align-items: center; }
 .limit .big2 { font-family: var(--f-display); font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1; white-space: nowrap; }
 @media (max-width: 600px) { .cmp.stk thead { display: none; } .cmp.stk tr { display: grid; padding-block: 8px; border-bottom: 1px solid var(--line); } .cmp.stk td { border: 0; padding: 2px 0; } }
@@ -247,7 +247,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 
   <section class="stack">
     <h2>Vergleich mit einem Tuning-EPROM</h2>
-    <p class="prose muted">Ein untersuchtes Tuning-EPROM ändert die Kennfeld-Form nicht. Alle Felder einer Tabelle sind um denselben Betrag erhöht. Die Ansicht „Unterschied“ zeigt dieses Muster mit Beispieldaten (konstante Differenz über das gesamte Feld).</p>
+    <p class="prose muted">Ein untersuchtes Tuning-EPROM ändert die Form der Haupt-Kennfelder nicht; alle Felder einer Tabelle sind um denselben Betrag erhöht. Die Ansicht „Unterschied“ zeigt dieses Muster mit Beispieldaten. Darüber hinaus ändert dasselbe EPROM weitere Tabellen und zwei Programmstellen (insgesamt rund 1 500 Byte). In der virtuellen DME ergibt sich daraus 2–4° frühere Zündung und bis zu 7 % mehr Einspritzzeit bei Volllast.</p>
     <div class="cmpwrap">
       <table class="cmp">
         <thead><tr><th>Paare</th><th>Werte</th><th>Bedeutung</th><th>Tuning-EPROM</th><th>Auswirkung</th></tr></thead>
@@ -274,7 +274,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
           <thead><tr><th>RAM</th><th>Größe</th><th>Umrechnung</th><th>Stand</th></tr></thead>
           <tbody id="memRows"></tbody>
         </table></div>
-        <p class="note"><span class="st ok">live</span> gemessen · <span class="st code">Code</span> aus dem Programm eindeutig · <span class="st guess">vermutet</span> Indiz, Messung ausstehend</p>
+        <p class="note"><span class="st ok">live</span> gemessen · <span class="st code">Code</span> aus dem Programm eindeutig · <span class="st sim">Emulator</span> in der virtuellen DME gemessen · <span class="st guess">vermutet</span> Indiz, Messung ausstehend</p>
       </div>
 
       <div class="stack">
@@ -295,15 +295,29 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
     </div>
   </section>
 
+  <section class="stack" id="emulator">
+    <h2>Virtuelle DME</h2>
+    <p class="prose muted">Ein 8051/80C515-Emulator führt das Original-Programm (interner ROM und EPROM) aus. Kurbelwellensignal und Sensorwerte werden simuliert, die Ausgänge an Port 1 mit Zeitstempel und Kurbelwinkel aufgezeichnet. Ergebnisse:</p>
+    <div class="cmpwrap"><table class="cmp">
+      <thead><tr><th>Größe</th><th>Ergebnis</th></tr></thead>
+      <tbody>
+        <tr><td>Geberrad</td><td>60-2. Synchronisation über die Lücke, zwei Segmente à 30 Zähne je Umdrehung, Auswertung beider Flanken. Mit 36-1 falsche Drehzahl, ohne Lücke keine Synchronisation.</td></tr>
+        <tr><td>Zündung</td><td>Ausgang P1.5: low = Schließzeit, steigende Flanke = Funke, 2 × je Umdrehung, Feinzeit über Timer 0.</td></tr>
+        <tr><td>Einspritzung</td><td>Ausgänge P1.2 und P1.3 (zwei Endstufen), gleichzeitig, 1 × je Umdrehung, über Compare-Register CC2/CC3.</td></tr>
+        <tr><td>Einspritzzeit</td><td>RAM <code>0x5B/0x5C</code>: ti = (65536 − Wert) × 2 µs, deckungsgleich mit der Impulslänge.</td></tr>
+        <tr><td>Zündzeitpunkt</td><td>RAM <code>0x50</code>, 0,75° je Stufe. Funkenlage + 0,75 × Wert aus Zünd-Kennfeld 10 ist an allen Betriebspunkten nahezu konstant: Paar 10 aktiv, Skala bestätigt.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
   <section class="stack">
     <h2>Offene Punkte</h2>
     <ul class="open">
       <li>Einheit der Last. Forum: Rohwert × 0,05 ms Grund-Einspritzzeit; im Code nicht bestätigt.</li>
-      <li>Zündwinkel-Umrechnung <code>× 0,75 − 22,5</code>. Plausibler Wertebereich −3° bis 52°, nicht gemessen.</li>
-      <li>Ablage der Endergebnisse Zündwinkel und Einspritzzeit. Kandidaten: RAM <code>0x55</code>, <code>0x5F/0x60</code>, XRAM <code>0x64</code>. Prüfung nur bei laufendem Motor möglich.</li>
-      <li>Temperatur-Umrechnung in °C. Prüfung mit Festwiderständen anstelle der NTC-Fühler.</li>
+      <li>Zündwinkel-Nullpunkt. Die Skala 0,75° je Stufe ist in der virtuellen DME bestätigt; der Versatz −22,5° (und damit die OT-Lage, vermutlich Zahn 19/20 nach der Lücke) ist nicht gemessen.</li>
+            <li>Temperatur-Umrechnung in °C. Prüfung mit Festwiderständen anstelle der NTC-Fühler.</li>
       <li>Belegung ADC-Kanal 4 und 5, vermutlich Leerlaufkontakt und Lambdasonde.</li>
-      <li>Achszuordnung (Zeile = Drehzahl, Spalte = Last): aus dem Code abgeleitet, nicht gemessen.</li>
+      <li>Verhalten bei realistischem Luftmengenmesser-Signal, Leerlauf- und Lambdaregelung: in der virtuellen DME noch nicht nachgebildet.</li>
     </ul>
   </section>
   <footer class="stack prose note">
@@ -571,10 +585,11 @@ const MEM = [
   ["0x63","Beschleunigungsanreicherung","Rohwert","code"],
   ["0x39","ADC 4, Schwelle 0xB0 → Leerlaufkontakt?","Rohwert","guess"],
   ["0x3A","ADC 5 mit Abgleich → Lambdasonde?","Rohwert","guess"],
-  ["0x55","Zündung oder Schließwinkel","?","guess"],
-  ["0x5F/60","Einspritzzeit","?","guess"]
+  ["0x50","Zündzeitpunkt, endgültig (Kopien 0x51, 0x56)","0,75° je Stufe, größer = später","sim"],
+  ["0x55","Schließwinkel","0,75° je Stufe","sim"],
+  ["0x5B/5C","Einspritzzeit","(65536 − Wert) × 2 µs","sim"]
 ];
-const LBL = {ok: "live", code: "Code", guess: "vermutet"};
+const LBL = {ok: "live", code: "Code", sim: "Emulator", guess: "vermutet"};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.getElementById("memRows").innerHTML = MEM.map(r =>
   `<tr><td class="num">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><span class="st ${r[3]}">${LBL[r[3]]}</span></td></tr>`).join("");

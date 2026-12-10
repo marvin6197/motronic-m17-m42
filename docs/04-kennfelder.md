@@ -62,3 +62,35 @@ Luftmenge ∝ M[i] × F[j] × 2^E[i]
 ```
 
 Das ergibt eine glatte, exponentielle Kennlinie: etwa Faktor 1,8 je 32 ADC-Stufen, über den ganzen Bereich rund 80 : 1. Danach wird mit der Periodendauer (RAM 0x3D/0x3E) multipliziert. Das Ergebnis ist die Luftmenge je Umdrehung = Last (RAM 0x41/0x42 → 0x40).
+
+## Dichte-Korrektur über die Ansauglufttemperatur
+
+Kennfeld mit Kopf **0x4A72**, Werte ab **0x4A83** (in der [virtuellen DME](07-virtuelle-dme.md) nachgewiesen):
+
+```
+3B 08  05 0F 0D 14 11 17 19 76     Achse 1: Drehzahl, 8 Stützstellen
+37 05  2F 1F 28 24 62              Achse 2: Ansauglufttemperatur RAM 0x37, 5 Stützstellen
+8 × 5 Werte, 0x80 = Faktor 1,0
+```
+
+| | −29 °C | 0,6 °C | 20 °C | 46 °C | 68 °C |
+|---|---|---|---|---|---|
+| RAM 0x37 | 4 | 51 | 82 | 122 | 158 |
+| 800 … 4520 U/min | 141 (+10 %) | 133 (+4 %) | 128 (±0) | 123 (−4 %) | 120 (−6 %) |
+| 5520 U/min | 141 | 133 | 128 | 125 | 122 |
+
+Stützstellen der Drehzahl: 800, 1000, 1600, 2120, 2920, 3600, 4520, 5520 U/min. Die erste Stützstelle ergibt sich aus 256 − Summe aller Achsbytes, danach werden die Abstände addiert; das letzte Byte ist 256 − höchste Stützstelle (siehe [Kopf-Format](#kopf-format)).
+
+Nachweis: Nur die Ansauglufttemperatur verändert (3000 U/min, gleiche Luftmenge), dann das Kopfbyte 0x4A7C von 0x37 auf 0x38 (Kühlmittel, konstant) umgelenkt. Danach hängt die Einspritzzeit nicht mehr von der Ansaugluft ab. Alle übrigen Kennlinien mit Eingang 0x37 oder 0x31 ändern die Einspritzzeit nicht.
+
+| Ansaugluft | Einspritzzeit | Rechnung 0,0399 ms × Faktor + 0,738 ms |
+|---|---|---|
+| −10,8 °C | 6,166 ms | 6,166 ms |
+| 12,0 °C | 5,924 ms | 5,926 ms |
+| 33,5 °C | 5,724 ms | 5,739 ms |
+| 53,2 °C | 5,604 ms | 5,603 ms |
+| 79,1 °C | 5,524 ms | 5,524 ms |
+
+Der Faktor wirkt auf den mengenabhängigen Teil der Einspritzzeit; der feste Anteil von etwa **0,74 ms** ist die Ansprechzeit der Ventile (bei der simulierten Batteriespannung). Das Tuning-EPROM lässt dieses Kennfeld unverändert.
+
+Auch der Zündzeitpunkt hängt von der Ansaugluft ab (bei heißer Luft etwa 6° später); die zuständige Kennlinie ist noch nicht bestimmt.

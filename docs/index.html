@@ -317,7 +317,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
     <ul class="open">
       <li>Einheit der Last. Forum: Rohwert × 0,05 ms Grund-Einspritzzeit; im Code nicht bestätigt.</li>
       <li>Zündwinkel-Nullpunkt. Die Skala 0,75° je Stufe ist in der virtuellen DME bestätigt; der Versatz −22,5° (und damit die OT-Lage, vermutlich Zahn 19/20 nach der Lücke) ist nicht gemessen.</li>
-            <li>Temperatur-Umrechnung in °C. Prüfung mit Festwiderständen anstelle der NTC-Fühler.</li>
       <li>Belegung ADC-Kanal 4 und 5, vermutlich Leerlaufkontakt und Lambdasonde.</li>
       <li>Verhalten bei realistischem Luftmengenmesser-Signal, Leerlauf- und Lambdaregelung: in der virtuellen DME noch nicht nachgebildet.</li>
     </ul>
@@ -581,8 +580,8 @@ const MEM = [
   ["0x3B","Drehzahl","× 40 U/min","code"],
   ["0x40","Last (Spaltenachse aller Kennfelder)","Rohwert","code"],
   ["0x36","Batteriespannung","Wert / 15 + 0,67 V","ok"],
-  ["0x37","Ansauglufttemperatur","Kennlinie 0x4837","code"],
-  ["0x38","Kühlmitteltemperatur","Kennlinie 0x4837","code"],
+  ["0x37","Ansauglufttemperatur","(Wert − 50) / 1,58 °C","ok"],
+  ["0x38","Kühlmitteltemperatur","(Wert − 50) / 1,58 °C","ok"],
   ["0x43","Luftmengenmesser, letzte Abtastung","Kennlinie 0x4700","code"],
   ["0x63","Beschleunigungsanreicherung","Rohwert","code"],
   ["0x39","ADC 4, Schwelle 0xB0 → Leerlaufkontakt?","Rohwert","guess"],

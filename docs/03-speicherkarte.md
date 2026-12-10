@@ -14,8 +14,8 @@ Stand: **live** = am Tisch gemessen, **Code** = aus dem Programm eindeutig, **Em
 | RAM 0x40 | Last (Spaltenachse der Kennfelder) | Rohwert | Code |
 | RAM 0x41/0x42 | Last 16 Bit: Luftmenge × Periodendauer, begrenzt | Rohwert | Code |
 | RAM 0x36 | Batteriespannung (ADC 1) | ≈ Wert / 15 + 0,67 V | live |
-| RAM 0x37 | Ansauglufttemperatur (ADC 2) | Kennlinie 0x4837, s. unten | Code |
-| RAM 0x38 | Kühlmitteltemperatur (ADC 3) | wie 0x37 | Code (33 Kennfelder) |
+| RAM 0x37 | Ansauglufttemperatur (ADC 2) | (Wert − 50) / 1,58 °C, Kennlinie 0x4837 | live + Emulator |
+| RAM 0x38 | Kühlmitteltemperatur (ADC 3) | wie 0x37 | live + Emulator (33 Kennfelder) |
 | RAM 0x30/0x31 | vorherige Werte von 0x38/0x37 | – | Code |
 | RAM 0x39 | ADC 4 roh | – | Code |
 | RAM 0x3A | ADC 5 | – | vermutet: Lambdasonde |
@@ -40,7 +40,7 @@ Stand: **live** = am Tisch gemessen, **Code** = aus dem Programm eindeutig, **Em
 | XRAM 0x00C8 | Fehlerbits Codierbereich (→ Fehlercode 200) | – | Code |
 | XRAM 0x00EC / 0x0300 | Anzahl Fehler / Fehlerspeicher | – | live |
 
-**Im Stand:** Bei stehendem Motor waren RAM 0x36–0x3A am Tisch 0. Die Sensor-Aufgabe läuft vermutlich nur, wenn der Motor dreht. ADC-Direktwerte (Diagnose-Befehl 08) gehen immer.
+**Im Stand:** Bei stehendem Motor waren RAM 0x36–0x3A am Tisch 0. Die Sensor-Aufgabe läuft erst nach dem ersten Kurbelwellensignal (Leerlaufschleife 0x9082 wartet darauf; in der virtuellen DME bestätigt). ADC-Direktwerte (Diagnose-Befehl 08) gehen immer.
 
 ## Temperatur-Kennlinie (0x4837)
 
@@ -50,7 +50,18 @@ Eingang ist der invertierte ADC-Wert (255 − ADC), 12 Stützstellen:
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Ergebnis | 0 | 11 | 24 | 45 | 70 | 101 | 133 | 157 | 189 | 218 | 234 | 235 |
 
-Mit einem typischen Bosch-NTC (2,5 kΩ bei 20 °C) und angenommenem 1-kΩ-Vorwiderstand ergibt sich grob **°C ≈ (Wert − 50) / 1,58**. Das ist **nicht geeicht**. Prüfen lässt es sich mit Festwiderständen statt des Fühlers.
+**Umrechnung: °C = (Wert − 50) / 1,58**, mit Festwiderständen geprüft (gilt für RAM 0x37 und 0x38).
+
+Prüfung: Festwiderstand statt Kühlmittelfühler (DME-Pin 78 gegen Sensor-Masse), ADC-Kanal 3 per Diagnose-Befehl 08 an der echten DME gelesen. Die Umrechnung in RAM 0x38 erfolgt nur bei drehendem Motor, deshalb wurde der ADC-Wert in der [virtuellen DME](07-virtuelle-dme.md) bei 800 U/min eingespeist.
+
+| Widerstand | ADC 3 (DME) | RAM 0x38 (Emulator) | (Wert − 50) / 1,58 | Bosch-NTC (Datenblatt) |
+|---|---|---|---|---|
+| offen | 254 | – | – | – |
+| 9,91 kΩ | 233 | 33 | −10,8 °C | ≈ −11 °C |
+| 1,507 kΩ | 154 | 103 | 33,5 °C | ≈ 33 °C |
+| 325 Ω | 64 | 175 | 79,1 °C | ≈ 80 °C |
+
+Abweichung höchstens etwa 1 °C. Aus den drei Punkten folgt ein Pull-up in der DME von etwa **980 Ω nach 5 V**: ADC ≈ 256 × R / (R + 980 Ω).
 
 ## Sensorprüfung und Fehlercodes
 

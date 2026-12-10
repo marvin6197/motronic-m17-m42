@@ -27,7 +27,7 @@ import m17diag as m
 # eindeutig + live gesehen, "Code" = aus Code abgeleitet, "vermutet" = Indiz.
 # --------------------------------------------------------------------------
 def _batt(v):   return round(v / 15.0 + 0.67, 2)            # live 12 V -> 170, 13 V -> 185
-def _temp(v):   return round((v - 50) / 1.58, 1)            # vorlaeufig, s. Notiz (Widerstandstest!)
+def _temp(v):   return round((v - 50) / 1.58, 1)            # mit Festwiderstaenden geprueft (+-1 Grad)
 
 VARS = [
     # name,          raum,  addr, conv,                 einheit, status,    beschreibung
@@ -37,8 +37,8 @@ VARS = [
     ("last16_hi",    "ram", 0x41, None,                 "roh",   "Code",    "Last 16 Bit, High-Byte"),
     ("last16_lo",    "ram", 0x42, None,                 "roh",   "Code",    "Last 16 Bit, Low-Byte"),
     ("batterie",     "ram", 0x36, _batt,                "V",     "Code",    "Batteriespannung (ADC 1)"),
-    ("ansaugluft",   "ram", 0x37, _temp,                "°C?",   "Code",    "Ansauglufttemperatur, linearisiert (ADC 2, Kennlinie 0x4837)"),
-    ("kuehlmittel",  "ram", 0x38, _temp,                "°C?",   "Code",    "Kuehlmitteltemperatur, linearisiert (ADC 3, Kennlinie 0x4837)"),
+    ("ansaugluft",   "ram", 0x37, _temp,                "°C",    "Messung", "Ansauglufttemperatur, linearisiert (ADC 2, Kennlinie 0x4837)"),
+    ("kuehlmittel",  "ram", 0x38, _temp,                "°C",    "Messung", "Kuehlmitteltemperatur, linearisiert (ADC 3, Kennlinie 0x4837)"),
     ("adc4",         "ram", 0x39, None,                 "roh",   "Code",    "ADC 4 roh (>= 0xB0 -> Bit 0x44, vermutl. Leerlaufkontakt)"),
     ("lambda",       "ram", 0x3A, None,                 "roh",   "vermutet","ADC 5 (Lambdasonde?), nur geprueft wenn Codierung es erlaubt"),
     ("lmm_neu",      "ram", 0x43, None,                 "roh",   "Code",    "Luftmengenmesser ADC 0, letzte Abtastung"),

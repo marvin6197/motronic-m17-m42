@@ -35,10 +35,10 @@ Zusammenhängende 0xFF-Bereiche: 0x5A06–0x5BFF (506 Byte), 0x4112–0x4240 (30
 
 | Kanal | Eingang | Ablage | Stand |
 |---|---|---|---|
-| 0 | Luftmengenmesser (Stauklappe), im Interrupt abgetastet | RAM 0x43/0x44/0x45 | Code |
+| 0 | Luftmengenmesser (Stauklappe), im Interrupt abgetastet; Ruhe ≈ 13, ganz offen ≈ 249 | RAM 0x43/0x44/0x45 | live |
 | 1 | Batteriespannung: 12,0 V → 170, 13,0 V → 185 | RAM 0x36 | live |
 | 2 | Ansauglufttemperatur (NTC) | RAM 0x37 (linearisiert) | Code |
 | 3 | Kühlmitteltemperatur (NTC) | RAM 0x38 (linearisiert) | Code |
-| 4 | Schalteingang, Schwelle 0xB0 → Bit 0x44 | RAM 0x39 | vermutet: Leerlaufkontakt |
+| 4 | Drosselklappen-Potentiometer; geschlossen ≈ 35, ganz offen ≈ 206 | RAM 0x39 | live |
 | 5 | mit Werks-Abgleich XRAM 0x26, Vergleich mit Schwelle → Bit 0x4C | RAM 0x3A | Lambdasonde oder CO-Poti, je nach Codierung |
 | 6, 7 | am Tisch 0 bzw. 1 | – | vermutlich frei |

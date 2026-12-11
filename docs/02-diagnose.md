@@ -60,3 +60,5 @@ Empfehlung für einen Logger mit diesem Patch: unter etwa 4000 U/min verbinden u
 ## Zweiter Zugang: Applikations-Schnittstelle
 
 Weckt der Tester mit einer anderen Adresse, landet die DME in einem zweiten Modus (0x772B). Dieser ist nur aktiv, wenn das Byte 0x4240 Bit 1 gesetzt hat. Er arbeitet mit seriellem Modus 2 (9 Bit), sehr hoher fester Baudrate und streamt laufend 8 frei wählbare Messgrößen. Dieser Modus kann Zündung und Einspritzung beeinflussen (Bit 0x49) und wurde **nicht** benutzt.
+
+Die Messgrößen stehen im EPROM ab **0x4241**: Anzahl (6), danach je Eintrag [Typ][Adresse]: `00 63`, `00 99`, `00 3C`, `02 44`, `02 48`, `02 11` (Typ 0 = interner RAM direkt, sonst umgerechnet). Routine 0x7640 schreibt Anzahl und Werte außerdem laufend nach XDATA **0xDE00…** und 0x9E00… (Ausgabe für ein Applikationsgerät; im Seriengerät ohne Gegenstelle). Das Tuning-EPROM hat hier andere Messgrößen eingetragen; auf den Motor hat das keinen Einfluss.

@@ -17,7 +17,7 @@ Stand: **live** = am Tisch gemessen, **Code** = aus dem Programm eindeutig, **Em
 | RAM 0x37 | Ansauglufttemperatur (ADC 2) | (Wert − 50) / 1,58 °C, Kennlinie 0x4837 | live + Emulator |
 | RAM 0x38 | Kühlmitteltemperatur (ADC 3) | wie 0x37 | live + Emulator (33 Kennfelder) |
 | RAM 0x30/0x31 | vorherige Werte von 0x38/0x37 | – | Code |
-| RAM 0x39 | ADC 4 roh | – | Code |
+| RAM 0x39 | ADC 4 roh: Drosselklappen-Poti | geschlossen ≈ 35, ganz offen ≈ 206 | live |
 | RAM 0x3A | ADC 5 | – | je nach Codierung Lambdasonde oder CO-Poti (s. Fehlercodes) |
 | RAM 0x43/0x44/0x45 | Luftmengenmesser (ADC 0), letzte drei Abtastungen | Kennlinie 0x4700 | Code |
 | RAM 0x46 | Anstieg des LMM-Signals seit der letzten Abtastung | – | Code |
@@ -30,7 +30,8 @@ Stand: **live** = am Tisch gemessen, **Code** = aus dem Programm eindeutig, **Em
 | RAM 0x5F | wechselt mit XRAM 0x0064, Bedeutung offen | – | Emulator |
 | RAM 0xBA / 0xBB | Codierbyte / Freigabe-Bits (aus dem Codierbereich) | Bits | live (0x80 / 0x1E) |
 | RAM 0xA5 | Umschaltgröße zwischen Kennfeld-Varianten | – | Code |
-| Bit 0x44 (RAM 0x28.4) | ADC 4 ≥ 0xB0 | – | vermutet: Leerlaufkontakt |
+| Bit 0x45 (RAM 0x28.5) | Drosselklappe in Leerlaufstellung | – | Emulator |
+| Bit 0x44 (RAM 0x28.4) | Drosselklappe in Volllaststellung | – | Emulator |
 | Bit 0x4C (RAM 0x29.4) | ADC 5 über/unter Schwelle (mit Hysterese) | – | vermutet: Lambda fett/mager |
 | XRAM 0x0064 | im Emulator fast konstant (142–144), **nicht** der Zündwinkel | – | Emulator |
 | XRAM 0x0111 | Zünd-Korrektur, neutral 30 | – | live |
@@ -74,6 +75,19 @@ Routine 0x914D prüft der Reihe nach Batterie, Ansaugluft, Kühlmittel und (nur 
 | Kühlmittel | 78 | Ansauglufttemperatur oder fester Wert (0x44F5 + 0x6B) |
 | ADC 5 | 76 | fester Wert (0x44F5 + 0x73) |
 | Codierbereich / Prüfsumme | 200 | – |
+
+## Drosselklappe und Luftmengenmesser am Tisch
+
+Teile am Kabelbaum angeschlossen, ADC-Werte per Diagnose-Befehl 08 gelesen (nur lesend):
+
+| Teil | Ruhe / geschlossen | ¼ | ½ | ganz offen |
+|---|---|---|---|---|
+| Drosselklappen-Poti (ADC 4) | 35 | 116 | 160 | 206 |
+| Luftmengenmesser (ADC 0) | 13 | – | – | 249 |
+
+Beide Verläufe sind beim langsamen Bewegen gleichmäßig. Der Höchstwert des Luftmengenmessers entspricht dem oberen Grenzwert der Sensorprüfung (Parameter 0x4555 = 249). Der Ansaugluftfühler im Luftmengenmesser zeigte bei Raumtemperatur ADC 2 = 188 (≈ 17 °C).
+
+**Auswertung der Drosselklappe:** Mit gültigem ADC-4-Wert läuft die Poti-Auswertung 0x745E–0x7482: Wert minus gelerntem Nullpunkt, daraus Bit 0x45 (Leerlauf) und Bit 0x44 (Volllast). In der virtuellen DME mit den gemessenen Werten: Leerlauf bis ADC 45, Volllast ab ADC 200. Bei offenem Eingang schaltet die DME auf eine Ersatzauswertung über Last und Drehzahl (0x760A–0x7633) und trägt Fehler 12 ein. Eine Variante für einen Drosselklappenschalter (0x90A9, Schwelle 0xB0) ist im Programm enthalten, läuft in dieser Codierung aber nicht.
 
 ## Fehlercode-Tabelle
 

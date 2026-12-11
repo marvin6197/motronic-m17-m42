@@ -39,7 +39,7 @@ VARS = [
     ("batterie",     "ram", 0x36, _batt,                "V",     "Code",    "Batteriespannung (ADC 1)"),
     ("ansaugluft",   "ram", 0x37, _temp,                "°C",    "sicher",  "Ansauglufttemperatur, linearisiert (ADC 2, Kennlinie 0x4837)"),
     ("kuehlmittel",  "ram", 0x38, _temp,                "°C",    "sicher",  "Kuehlmitteltemperatur, linearisiert (ADC 3, Kennlinie 0x4837)"),
-    ("adc4",         "ram", 0x39, None,                 "roh",   "Code",    "ADC 4 roh (>= 0xB0 -> Bit 0x44, vermutl. Leerlaufkontakt)"),
+    ("adc4",         "ram", 0x39, None,                 "roh",   "sicher",   "ADC 4 roh: Drosselklappen-Poti (zu ~35, offen ~206)"),
     ("lambda",       "ram", 0x3A, None,                 "roh",   "vermutet","ADC 5: Lambdasonde (Kat) oder CO-Poti (ohne Kat), je nach Codierung"),
     ("lmm_neu",      "ram", 0x43, None,                 "roh",   "Code",    "Luftmengenmesser ADC 0, letzte Abtastung"),
     ("lmm_alt",      "ram", 0x44, None,                 "roh",   "Code",    "Luftmengenmesser vorherige Abtastung"),

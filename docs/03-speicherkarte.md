@@ -85,7 +85,7 @@ Teile am Kabelbaum angeschlossen, ADC-Werte per Diagnose-Befehl 08 gelesen (nur 
 | Drosselklappen-Poti (ADC 4) | 35 | 116 | 160 | 206 |
 | Luftmengenmesser (ADC 0) | 13 | – | – | 249 |
 
-Beide Verläufe sind beim langsamen Bewegen gleichmäßig. Der Höchstwert des Luftmengenmessers entspricht dem oberen Grenzwert der Sensorprüfung (Parameter 0x4555 = 249). Der Ansaugluftfühler im Luftmengenmesser zeigte bei Raumtemperatur ADC 2 = 188 (≈ 17 °C).
+Die Drosselklappe des M42 hat zwei Stufen: Erst öffnet die kleine Klappe, danach die große. Der Übergang liegt bei **ADC 4 ≈ 75** (zweimal gehalten: 75–77), also bei etwa einem Viertel des Poti-Wegs. Beide Verläufe sind beim langsamen Bewegen gleichmäßig. Der Höchstwert des Luftmengenmessers entspricht dem oberen Grenzwert der Sensorprüfung (Parameter 0x4555 = 249). Der Ansaugluftfühler im Luftmengenmesser zeigte bei Raumtemperatur ADC 2 = 188 (≈ 17 °C).
 
 **Auswertung der Drosselklappe:** Mit gültigem ADC-4-Wert läuft die Poti-Auswertung 0x745E–0x7482: Wert minus gelerntem Nullpunkt, daraus Bit 0x45 (Leerlauf) und Bit 0x44 (Volllast). In der virtuellen DME mit den gemessenen Werten: Leerlauf bis ADC 45, Volllast ab ADC 200. Bei offenem Eingang schaltet die DME auf eine Ersatzauswertung über Last und Drehzahl (0x760A–0x7633) und trägt Fehler 12 ein. Eine Variante für einen Drosselklappenschalter (0x90A9, Schwelle 0xB0) ist im Programm enthalten, läuft in dieser Codierung aber nicht.
 

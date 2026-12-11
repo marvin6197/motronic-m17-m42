@@ -27,10 +27,10 @@ Nach einer Sitzung ein paar Sekunden warten, bevor erneut geweckt wird.
 | Titel | Funktion | Format / Bedingung |
 |---|---|---|
 | 01 | RAM lesen | `[Anzahl][Bereich][Adresse]`. Bereich 0 = interner RAM, 1 = SFR (nur P1 0x90, P3 0xB0, P4 0xE8, P5 0xF8), ≥ 2 = XRAM-Seite (Bereich − 2) |
-| 02 | RAM schreiben | erstes Datenbyte muss 0x53 sein; nur bei Drehzahl 0 |
+| 02 | RAM schreiben | `[0x53][Anzahl][Bereich][Adresse][Daten …]`, Bereich wie bei 01; nur bei Drehzahl 0. An der M1.3 getestet (XRAM geschrieben und zurückgelesen) |
 | 03 | ROM lesen | `[Anzahl][Adr-H][Adr-L]`. Sonderadressen liefern **dekodierte** Werte (Mehrheitsentscheid): 0x9F48 → 2 Byte Codierung, 0x9F8A → 1 Byte, 0x9F42/0x9F45 → Abgleich. Damit lässt sich auch der interne ROM 0x0000–0x1FFF lesen |
-| 04 | Stellgliedtest | nur bei Drehzahl 0; Stellglied 0x03, 0x20, 0x1D, 0x24, 0x25 oder 0x30 (Zuordnung offen) |
-| 05 | Fehlerspeicher löschen | Routine 0x89C4 |
+| 04 | Stellgliedtest | `[Pin]`, nur bei Drehzahl 0. Die Nummer ist der DME-Pin: M1.7 3 / 32 (Einspritzgruppen), 29 (Leerlaufsteller), 36 (Tankentlüftung), 37 (Lambdaheizung), 48 (Klima-Abschaltung). M1.3: 16 / 17, 4, 5, 23, 33. Andere Nummer → NAK. An der M1.3 getestet |
+| 05 | Fehlerspeicher löschen | Routine 0x89C4; an der M1.3 getestet (ACK) |
 | 06 | Ende | danach springt die DME bei Drehzahl 0 durch eine Neu-Initialisierung der Peripherie (0x5C00) |
 | 07 | Fehlerspeicher lesen | XRAM 0x0300, Einträge à 5 Byte, Anzahl in XRAM 0xEC; Umgebungsbedingungen Drehzahl/Last bzw. Temperatur |
 | 08 | ADC lesen | `[Kanal 0–7]` |

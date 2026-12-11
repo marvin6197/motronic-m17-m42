@@ -114,9 +114,11 @@ Die Prüfstellen stammen aus dem Code. Die Bedeutungen stammen aus öffentlichen
 | 63 | 0x4541 | 0x947F | Getriebe-Signal P/N |
 | 70 | 0x4542 | 0x9396 | Lambdasonde |
 | 201 | 0x4543 | 0x93B8 | Lambdaregelung |
-| 29, 18, 1, 37, 36, 8, 48, 11, 2 | 0x4544–0x454C | Endstufen-Schleife 0x9871 (R4 = 1 … 9) | Leerlaufsteller, Endstufe Pin 18, Benzinpumpenrelais, Lambdaheizung, Tankentlüftung, Kontrollleuchte, Klima-Abschaltung, **11: unbekannt**, Leerlaufsteller |
+| 29, 18, 1, 37, 36, 8, 48, 11, 2 | 0x4544–0x454C | Endstufen-Schleife 0x9871 (R4 = 1 … 9) | Leerlaufsteller, Endstufe Pin 18, Benzinpumpenrelais, Lambdaheizung, Tankentlüftung, Kontrollleuchte, Klima-Abschaltung, 11: vermutlich Drosselklappen-Signal an ein Automatik-Getriebesteuergerät (EGS), Leerlaufsteller |
 | 3, 32 | 0x454D, 0x454E | Schleife 0x9A11 | Einspritzventil-Gruppen |
 | 100 | 0x454F | 0x9A6D (XRAM 0xC9 ≠ 0) | interne Endstufen-Prüfung |
+
+Die Endstufen-Codes sind **DME-Pinnummern**. Das zeigt der Stellgliedtest (Befehl 04): Er nimmt als Nummer ebenfalls den Pin (M1.7: 3, 32, 29, 36, 37, 48; M1.3: 16, 17, 4, 5, 23, 33), und diese Pins passen zur Pinbelegung auf [e30zone](https://www.e30zone.net/e30wiki/index.php/ECU_Pinouts) (Einspritzgruppen, Leerlaufsteller, Tankentlüftung, Lambdaheizung, Klima-Abschaltung). Pin 11 ist dort der Ausgang „EGS – DKV“, also das Drosselklappen-Signal an ein Automatikgetriebe. Den 318is gab es nur mit Schaltgetriebe; am Stecker ist das noch nicht geprüft.
 
 Die Endstufen-Schleifen werten Statusbits aus dem Peripherie-Baustein aus (RAM 0x2E/0x2F, 0x33/0x34). Die Lambdaheizung (37) wird nur geprüft, wenn RAM 0xBC Bit 0 = 0; Tankentlüftung (36) und Klima-Abschaltung (48) nur bei passender Codierung (RAM 0xBA).
 
